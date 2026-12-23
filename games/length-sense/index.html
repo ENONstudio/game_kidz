@@ -36,6 +36,8 @@ footer{text-align:center;font-size:10px;letter-spacing:.18em;color:#888;padding-
 .card p{line-height:2}
 .score{font-size:50px;font-family:Georgia,serif;margin:16px}
 .hidden{display:none!important}
+#calibration{z-index:20;overflow:auto;padding:16px}.cal-card{width:100%;max-width:420px;margin:auto;text-align:center}.cal-card h2{font-size:25px}.cal-track{height:56px;display:flex;align-items:center;justify-content:center;overflow:hidden}.cal-line{height:18px;border-left:2px solid #427a88;border-right:2px solid #427a88;position:relative;flex-shrink:0}.cal-line:after{content:'';position:absolute;top:7px;left:0;right:0;height:3px;background:#427a88}.cal-controls{display:flex;justify-content:center;align-items:center;gap:12px;margin:12px 0}.cal-card input{width:100%;accent-color:#427a88}.cal-note{font-size:12px;color:#777}.cal-card button{margin:4px}#calOpen{font-size:13px;margin-top:12px}
+@media(max-height:600px){#app{padding:10px 12px}#board{height:clamp(65px,23vh,140px)}h1{font-size:22px}.prompt{margin-bottom:8px}.target{font-size:30px}#result{min-height:70px;padding-top:6px;font-size:13px}.overlay{overflow:auto}.card{margin:auto}}
 </style>
 </head>
 <body>
@@ -58,7 +60,7 @@ footer{text-align:center;font-size:10px;letter-spacing:.18em;color:#888;padding-
  <div class="card"><div style="font-size:12px;letter-spacing:.2em">ENÖN EXPERIMENT 01</div>
  <h2>どれくらい？</h2>
  <p>私たちは、数字を知らなくても<br>長さを知っているのだろうか。</p>
- <button id="start">はじめる</button></div>
+ <button id="start">はじめる</button><br><button id="calOpen">ものさしの調整</button><p class="cal-note" id="calStatus"></p></div>
 </div>
 <div class="overlay hidden" id="ending">
  <div class="card"><div style="font-size:12px;letter-spacing:.2em">RESULT</div>
@@ -67,6 +69,7 @@ footer{text-align:center;font-size:10px;letter-spacing:.18em;color:#888;padding-
  <button onclick="location.reload()">もう一度</button></div>
 </div>
 
+<div class="overlay hidden" id="calibration"><div class="cal-card"><h2>ものさしの調整</h2><p>実物の定規を画面に当てて、青い線の両端を 0 と 5 cm に合わせてください。</p><div class="cal-track" id="calTrack"><div class="cal-line" id="calLine"></div></div><input type="range" id="calRange" min="60" max="300" step="0.5" aria-label="青い線の長さ"><div class="cal-controls"><button id="calMinus" aria-label="短くする">−</button><span>5 cm</span><button id="calPlus" aria-label="長くする">＋</button></div><button id="calSave">保存する</button><button id="calCancel">戻る</button><p class="cal-note">画面の拡大率や表示設定を変えた場合は、再調整してください。</p></div></div>
 <script>
 const board=document.querySelector('#board'), line=document.querySelector('#drawline'), dot=document.querySelector('#dot');
 const sample=document.querySelector('#sample'), hint=document.querySelector('#hint'), result=document.querySelector('#result');
@@ -83,30 +86,43 @@ function pxPerCm(){
  const d=document.createElement('div');d.style.width='10cm';d.style.position='absolute';d.style.visibility='hidden';
  document.body.appendChild(d);let x=d.getBoundingClientRect().width/10;d.remove();return x;
 }
-const PPC=pxPerCm();
+let PPC=pxPerCm(), calibrated=false, pendingStart=false, calWidth=PPC*5, waiting=false, memoryTimer=null, currentTarget=0;
+const cal=document.querySelector('#calibration'), range=document.querySelector('#calRange'), calLine=document.querySelector('#calLine'), status=document.querySelector('#calStatus');
+const storageKey='enon.length.calibration.v1';
+try{const saved=JSON.parse(localStorage.getItem(storageKey)||'null');if(saved&&Number.isFinite(saved.ppc)&&saved.ppc>=12&&saved.ppc<=100&&saved.dpr===window.devicePixelRatio){PPC=saved.ppc;calibrated=true}}catch(e){}
+function showStatus(){status.textContent=calibrated?'補正済み · この端末の設定を使用':'初回は実物の定規で調整してください。'}
+function renderCal(v){calWidth=Math.max(Number(range.min),Math.min(Number(range.max),Number(v)));range.value=calWidth;calLine.style.width=calWidth+'px'}
+function openCal(start){pendingStart=start;cal.classList.remove('hidden');range.max=Math.min(500,document.querySelector('#calTrack').clientWidth-4);renderCal(PPC*5)}
+function begin(){document.querySelector('#intro').classList.add('hidden');setup()}
+range.oninput=()=>renderCal(range.value);document.querySelector('#calMinus').onclick=()=>renderCal(calWidth-.5);document.querySelector('#calPlus').onclick=()=>renderCal(calWidth+.5);
+document.querySelector('#calOpen').onclick=()=>openCal(false);
+document.querySelector('#calCancel').onclick=()=>{cal.classList.add('hidden');pendingStart=false};
+document.querySelector('#calSave').onclick=()=>{PPC=calWidth/5;calibrated=true;try{localStorage.setItem(storageKey,JSON.stringify({ppc:PPC,dpr:window.devicePixelRatio}))}catch(e){}cal.classList.add('hidden');showStatus();if(pendingStart)begin();pendingStart=false};
+showStatus();
 function setup(){
  result.innerHTML=''; next.classList.add('hidden'); line.style.display='none';dot.style.display='none';sample.style.display='none';hint.style.display='grid';
- let p=phases[phase], val=p.vals[q]; stageEl.textContent=`${p.name} ${q+1} / 5`;
+ clearTimeout(memoryTimer);waiting=false;sample.style.top='50%';
+ let p=phases[phase], maxCm=Math.floor((board.clientWidth-8)/PPC*10)/10, val=Math.min(p.vals[q],Math.max(.1,maxCm));currentTarget=val; stageEl.textContent=`${p.name} ${q+1} / 5`;
  if(phase===0){
   prompt.innerHTML=`目盛りを見ずに、<br><span class="target">${val} cm</span> をつくってください。`;
   hint.textContent='ここを指で横になぞる';
  } else if(phase===1){
   prompt.innerHTML=`この長さを覚えてください。<br><span class="target">${val} cm</span>`;
   hint.textContent='3秒後に消えます';
-  let w=Math.min(val*PPC,board.clientWidth*.85); sample.style.width=w+'px';sample.style.left=(board.clientWidth-w)/2+'px';sample.style.display='block';
-  setTimeout(()=>{sample.style.display='none';prompt.innerHTML='今見た長さを、再現してください。';hint.textContent='ここを指で横になぞる'},3000);
+  waiting=true;let w=val*PPC; sample.style.width=w+'px';sample.style.left=(board.clientWidth-w)/2+'px';sample.style.display='block';
+  memoryTimer=setTimeout(()=>{waiting=false;sample.style.display='none';prompt.innerHTML='今見た長さを、再現してください。';hint.textContent='ここを指で横になぞる'},3000);
  } else {
   prompt.innerHTML=`基準の線の <span class="target">同じ長さ</span> を<br>つくってください。`;
-  let w=Math.min(val*PPC,board.clientWidth*.7); sample.style.width=w+'px';sample.style.left=(board.clientWidth-w)/2+'px';sample.style.top='32%';sample.style.display='block';
+  let w=val*PPC; sample.style.width=w+'px';sample.style.left=(board.clientWidth-w)/2+'px';sample.style.top='32%';sample.style.display='block';
   hint.textContent='下側に同じ長さを描く';
  }
 }
 function point(e){let r=board.getBoundingClientRect();let t=e.touches?e.touches[0]:e;return Math.max(0,Math.min(r.width,t.clientX-r.left))}
-function down(e){if(!next.classList.contains('hidden'))return;e.preventDefault();drawing=true;startX=point(e);endX=startX;line.style.left=startX+'px';line.style.width='0';line.style.top=phase===2?'70%':'50%';line.style.display='block';dot.style.left=startX+'px';dot.style.top=phase===2?'70%':'50%';dot.style.display='block';hint.style.display='none'}
+function down(e){if(waiting||!next.classList.contains('hidden'))return;e.preventDefault();drawing=true;startX=point(e);endX=startX;line.style.left=startX+'px';line.style.width='0';line.style.top=phase===2?'70%':'50%';line.style.display='block';dot.style.left=startX+'px';dot.style.top=phase===2?'70%':'50%';dot.style.display='block';hint.style.display='none'}
 function move(e){if(!drawing)return;e.preventDefault();endX=point(e);let a=Math.min(startX,endX),w=Math.abs(endX-startX);line.style.left=a+'px';line.style.width=w+'px'}
-function up(e){if(!drawing)return;drawing=false;endX=point(e.changedTouches?{touches:[e.changedTouches[0]]}:e);move({preventDefault:()=>{},touches:[{clientX:e.changedTouches?e.changedTouches[0].clientX:e.clientX}]});judge()}
+function up(e){if(!drawing)return;endX=point(e.changedTouches?{touches:[e.changedTouches[0]]}:e);move({preventDefault:()=>{},touches:[{clientX:e.changedTouches?e.changedTouches[0].clientX:e.clientX}]});drawing=false;judge()}
 function judge(){
- let actual=Math.abs(endX-startX)/PPC, target=phases[phase].vals[q], err=Math.abs(actual-target)/target*100;
+ let actual=Math.abs(endX-startX)/PPC, target=currentTarget, err=Math.abs(actual-target)/target*100;
  let pts=Math.max(0,Math.round(100-err));scores.push(pts);
  let word=err<=5?'すごい。ほぼ同じ。':err<=12?'かなり近い。':err<=25?'惜しい。':'感覚は、少し違っていた。';
  result.innerHTML=`<span class="big">${actual.toFixed(1)} cm</span><br>正解 ${target.toFixed(1)} cm　／　ずれ ${err.toFixed(0)}%<br><span class="good">${word}</span>`;
@@ -122,6 +138,6 @@ function finish(){
  document.querySelector('#summary').innerHTML=avg>=90?'あなたの中には、かなり正確な「ものさし」があるようです。':avg>=75?'あなたの感覚と数字は、思ったより近くにいました。':'数字を外すと、世界の長さは少し違って見えるようです。';
  document.querySelector('#ending').classList.remove('hidden');
 }
-document.querySelector('#start').onclick=()=>{document.querySelector('#intro').classList.add('hidden');setup()};
+document.querySelector('#start').onclick=()=>{if(calibrated)begin();else openCal(true)};
 </script>
 </body></html>
