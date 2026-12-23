@@ -1,1 +1,88 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>game kidz</title><style>*{box-sizing:border-box}body{margin:0;background:#f8f6ef;color:#20352f;font:18px system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:24px}h1{font-size:clamp(32px,6vw,58px);margin:12px 0}button,a{touch-action:manipulation}button{font:inherit;border:0;border-radius:16px;padding:16px;cursor:pointer;background:#e1eadf;color:#20352f}a{color:inherit} .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.tile{display:block;text-decoration:none;background:white;border-radius:24px;padding:18px;box-shadow:0 4px 0 #deded5}.art{height:130px;display:grid;place-items:center;border-radius:18px;font-size:65px}small{color:#52665d}button:focus-visible,a:focus-visible{outline:3px solid #385cba} .choices{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.choices button{min-height:80px;font-size:26px}#feedback{min-height:32px}</style><main><small>PLAY · LEARN · DISCOVER</small><h1>game kidz<span style="color:#e68a49">.</span></h1><p>あそぶたび、ちょっとかしこく。</p><h2>きょうは なにして あそぶ？</h2><p><label>年齢 <select id="age"><option value="all">すべて</option><option value="young">2〜5歳</option><option value="school">6〜10歳</option></select></label>　<label>教科 <select id="subject"><option value="all">すべて</option><option value="math">算数</option><option value="color">色・知育</option></select></label></p><div class="grid"><a class="tile" data-age="school" data-subject="math" href="games/change/"><div class="art" style="background:#ffe3b5">🛒</div><h2>おかいもの</h2><small>算数 · 6〜10歳</small><p>おつりを かぞえよう</p>あそぶ →</a><a class="tile" data-age="young school" data-subject="math" href="games/math/"><div class="art" style="background:#d5e9ff">🚀</div><h2>かずのぼうけん</h2><small>算数 · 5〜9歳</small><p>たしざん・ひきざん</p>あそぶ →</a><a class="tile" data-age="young" data-subject="color" href="games/colors/"><div class="art" style="background:#e6d9fa">🎨</div><h2>いろさがし</h2><small>知育 · 2〜5歳</small><p>おなじ いろを みつけよう</p>あそぶ →</a></div><p><small>game kidz / prototype 01</small></p></main><script>const a=document.querySelector('#age'),s=document.querySelector('#subject');function filter(){document.querySelectorAll('.tile').forEach(t=>{t.style.display=(a.value==='all'||t.dataset.age.split(' ').includes(a.value))&&(s.value==='all'||t.dataset.subject===s.value)?'block':'none'})}a.onchange=s.onchange=filter;</script></html>
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>PhilotÖts | あそびとまなび</title>
+<style>
+:root{--ink:#333b35;--muted:#686c61;--line:#e8e5dd;--paper:#fff;--coral:#ce6655;--blue:#427a88;--green:#637a36}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;font-size:16px;line-height:1.6;-webkit-text-size-adjust:100%}
+a{color:inherit;text-decoration:none;touch-action:manipulation}
+button,select{font:inherit;touch-action:manipulation}
+a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid #427a88;outline-offset:3px}
+[hidden]{display:none!important}
+.shell{max-width:1120px;margin:0 auto;padding:0 32px}
+header{border-bottom:1px solid var(--line);padding:17px 0}
+header .shell{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.wordmark{font-family:Georgia,serif;font-size:24px;font-weight:bold;letter-spacing:-1px;line-height:1.1}
+.accent{color:var(--coral)}
+.nav-link{font-size:13px;font-weight:700;min-height:44px;display:flex;align-items:center;padding:0 6px}
+.hero{display:grid;grid-template-columns:0.8fr 1.35fr;align-items:center;gap:8px;padding:38px 0 34px}
+.hero-copy{position:relative;z-index:1}
+.hero h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(48px,6.7vw,89px);letter-spacing:-.065em;line-height:.98;margin:0 0 23px;font-weight:700;white-space:nowrap}
+.tagline{font-family:Georgia,"Times New Roman",serif;font-size:clamp(22px,2.7vw,32px);font-weight:bold;line-height:1.25;letter-spacing:-.035em;margin:0 0 12px;max-width:330px}
+.japanese{color:var(--muted);font-size:14px;margin:0;letter-spacing:.08em}
+.hero img{display:block;width:100%;height:auto;mix-blend-mode:multiply}
+.library{border-top:1px solid var(--line);padding:25px 0 48px}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:18px;margin-bottom:20px}
+h2{margin:0;font-size:clamp(22px,3vw,29px);letter-spacing:-.045em;line-height:1.45}
+.filters{display:flex;gap:10px;flex-wrap:wrap}
+.filters label{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:var(--muted)}
+select{color:var(--ink);background:#fff;border:1px solid #dcd9d0;border-radius:10px;min-height:44px;padding:7px 10px;font-size:16px;max-width:100%}
+.games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+.tile{display:flex;flex-direction:column;overflow:hidden;border:1px solid #e2dfd6;border-radius:21px;background:#fff;box-shadow:0 3px 0 #efede6;transition:transform .16s,box-shadow .16s}
+.art{height:144px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.change .art{background:#f7e1d5;color:#aa513f}
+.math .art{background:#e1edf0;color:#386e7d}
+.colors .art{background:#e9edce}
+.coin{display:grid;place-items:center;border:3px solid #ac704a;background:#f1ca77;border-radius:50%;width:76px;height:76px;font-family:Georgia,serif;font-size:30px;font-weight:bold;box-shadow:inset 0 0 0 5px #fbe6ac;transform:rotate(-12deg)}
+.coin.second{width:55px;height:55px;font-size:23px;background:#e7e3d8;box-shadow:inset 0 0 0 4px #faf7eb;border-color:#9a9383;color:#6f6659;margin-left:-9px;transform:translateY(17px) rotate(9deg)}
+.equation{font-family:Georgia,serif;font-size:40px;font-weight:bold;letter-spacing:-.07em;transform:rotate(-4deg)}
+.equation span{display:inline-block;background:#fff;border-radius:12px;padding:0 13px;box-shadow:0 3px 0 #b9cdd3}
+.dots{display:grid;grid-template-columns:repeat(2,36px);gap:8px;transform:rotate(10deg)}
+.dots i{display:block;width:36px;height:36px;border-radius:50%;box-shadow:inset 0 -4px 0 #0002}
+.dots i:nth-child(1){background:#cf6b58}.dots i:nth-child(2){background:#64a5b5}.dots i:nth-child(3){background:#e9b749}.dots i:nth-child(4){background:#87a747}
+.details{padding:17px 19px 18px;display:flex;flex-direction:column;flex:1}
+.meta{font-size:12px;color:var(--muted);font-weight:700;margin:0 0 6px}
+h3{font-size:21px;line-height:1.3;letter-spacing:-.04em;margin:0 0 6px}
+.desc{font-size:14px;color:var(--muted);margin:0 0 18px}
+.play{min-height:44px;display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:15px;margin-top:auto;border-top:1px solid var(--line);padding-top:10px}
+.change .play{color:#a54d3f}.math .play{color:#356675}.colors .play{color:#586d2f}
+.arrow{font-size:23px;line-height:1}
+.empty{padding:24px;background:#f8f7f2;border-radius:14px;color:var(--muted);text-align:center}
+.empty button{border:1px solid #ccc7bb;background:white;padding:9px 16px;border-radius:9px;min-height:44px;margin-top:8px;color:var(--ink);font-weight:bold}
+footer{border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:12px;letter-spacing:.04em;padding:20px 0}
+@media(hover:hover){.tile:hover{transform:translateY(-3px);box-shadow:0 7px 0 #efede6}.nav-link:hover{text-decoration:underline}}
+@media(max-width:790px){.shell{padding:0 24px}.hero{grid-template-columns:.9fr 1.2fr;padding:26px 0}.section-head{align-items:start;flex-direction:column;gap:12px}.art{height:120px}.details{padding:13px}.desc{font-size:13px}h3{font-size:18px}}
+@media(max-width:580px){.shell{padding:0 20px}header{padding:8px 0}.wordmark{font-size:21px}.hero{display:flex;flex-direction:column;text-align:center;gap:0;padding:25px 0 12px}.hero h1{font-size:clamp(51px,13.4vw,76px);margin-bottom:13px}.tagline{font-size:23px;max-width:none;margin-bottom:6px}.japanese{font-size:12px}.hero img{width:100%;max-width:480px}.library{padding-top:18px}.section-head{gap:12px}.filters{width:100%;display:grid;grid-template-columns:1fr 1fr}.filters label{display:flex;flex-direction:column;align-items:stretch;gap:3px}.games{grid-template-columns:1fr;gap:12px}.tile{flex-direction:row;min-height:132px;border-radius:17px}.art{height:auto;width:36%;min-width:100px;flex-shrink:0}.details{padding:12px 13px}.desc{margin-bottom:5px}.play{min-height:38px;padding-top:5px}.coin{width:50px;height:50px;font-size:21px}.coin.second{width:37px;height:37px;font-size:15px}.equation{font-size:26px}.equation span{padding:0 7px}.dots{grid-template-columns:repeat(2,27px);gap:6px}.dots i{width:27px;height:27px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="shell"><a class="wordmark" href="./" aria-label="PhilotÖts トップ">Philot<span class="accent">Ö</span>ts</a><a class="nav-link" href="#games">ゲームをえらぶ →</a></div></header>
+<main class="shell">
+<section class="hero" aria-labelledby="brand">
+<div class="hero-copy"><h1 id="brand">Philot<span class="accent">Ö</span>ts</h1><p class="tagline">Little robots.<br> Big discoveries.</p><p class="japanese">あそぶ。かんがえる。みつける。</p></div>
+<img src="robots.webp" width="1536" height="1024" alt="赤、青、緑、ピンクなど、個性豊かなロボットの仲間たち">
+</section>
+<section class="library" id="games" aria-labelledby="game-heading">
+<div class="section-head"><h2 id="game-heading">きょうは、なにしてあそぶ？</h2><div class="filters"><label for="age">年齢<select id="age"><option value="all">すべて</option><option value="young">2〜5歳</option><option value="school">6〜10歳</option></select></label><label for="subject">教科<select id="subject"><option value="all">すべて</option><option value="math">算数</option><option value="color">色・知育</option></select></label></div></div>
+<div class="games">
+<a class="tile change" data-age="school" data-subject="math" href="games/change/"><div class="art" aria-hidden="true"><span class="coin">100</span><span class="coin second">10</span></div><div class="details"><p class="meta">算数　·　6〜10歳</p><h3>おかいもの</h3><p class="desc">おつりを かぞえよう</p><span class="play">あそぶ <span class="arrow">→</span></span></div></a>
+<a class="tile math" data-age="young school" data-subject="math" href="games/math/"><div class="art" aria-hidden="true"><div class="equation"><span>3</span>＋<span>5</span></div></div><div class="details"><p class="meta">算数　·　5〜9歳</p><h3>かずのぼうけん</h3><p class="desc">たしざん・ひきざん</p><span class="play">あそぶ <span class="arrow">→</span></span></div></a>
+<a class="tile colors" data-age="young" data-subject="color" href="games/colors/"><div class="art" aria-hidden="true"><div class="dots"><i></i><i></i><i></i><i></i></div></div><div class="details"><p class="meta">知育　·　2〜5歳</p><h3>いろさがし</h3><p class="desc">おなじ いろを みつけよう</p><span class="play">あそぶ <span class="arrow">→</span></span></div></a>
+</div>
+<div class="empty" id="empty" hidden><p>あてはまるゲームがありません。</p><button id="reset" type="button">すべてのゲームを見る</button></div>
+<p id="result" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)"></p>
+</section>
+</main>
+<footer>PhilotÖts — by ENÖN studio</footer>
+<script>
+(function(){var age=document.getElementById('age'),subject=document.getElementById('subject'),tiles=document.querySelectorAll('.tile'),empty=document.getElementById('empty'),result=document.getElementById('result');
+function filter(){var count=0;for(var i=0;i<tiles.length;i++){var tile=tiles[i];var matches=(age.value==='all'||tile.getAttribute('data-age').split(' ').indexOf(age.value)!==-1)&&(subject.value==='all'||tile.getAttribute('data-subject')===subject.value);tile.hidden=!matches;if(matches)count++;}empty.hidden=count!==0;result.textContent=count+'件のゲーム';}
+age.addEventListener('change',filter);subject.addEventListener('change',filter);document.getElementById('reset').addEventListener('click',function(){age.value='all';subject.value='all';filter();age.focus();});filter();})();
+</script>
+</body>
+</html>
