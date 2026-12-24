@@ -11,110 +11,190 @@
 <style>@supports not (width:1cqw){.hot{font-size:12px}.hot small,.hot .objlabel{font-size:10px}.poster .symbols{font-size:22px}.display,.door .lock{font-size:12px}.walltag{font-size:10px}.jar{font-size:12px}.safe .display{font-size:15px}}</style>
 <style>
 .top-actions{display:flex;align-items:center;gap:8px}.top-actions a,.top-actions button{border:1px solid #b5bcaa;border-radius:8px;background:#fffdf6;color:#32443e;text-decoration:none;padding:8px 9px;font-size:12px;font-weight:bold;min-height:38px;display:inline-flex;align-items:center}.episode{margin-top:4px}.stage-menu{display:grid;gap:8px;margin-top:12px}.stage-choice{display:grid;grid-template-columns:auto 1fr auto;align-items:center;text-align:left;gap:10px;width:100%;padding:12px;background:#f4f1e4!important;border-color:#b9c3ae!important}.stage-choice b{font-size:15px}.stage-choice small{display:block;font-size:11px;color:#61705e}.stage-num{border-radius:50%;height:34px;width:34px;background:#d7e1c4;display:grid;place-items:center;font:bold 18px Georgia,serif}.stage-medal{font-size:22px}.seq-buttons{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.seq-buttons button{font-size:27px;min-height:54px}.seq-output{letter-spacing:0.2em;background:#344d49;color:#e2f2c5;border-radius:9px;padding:10px;min-height:52px;text-align:center;font-size:24px}.stage-b .scene{background:linear-gradient(180deg,#dce5ec 0 73%,#b2a79b 73%)}.stage-c .scene{background:linear-gradient(180deg,#f0e1cb 0 73%,#b5a19b 73%)}.stage-b .rail{background:#718c9d}.stage-c .rail{background:#b98a6e}.stage-b .poster{left:48%;top:13%;width:30%}.stage-b .monitor{left:15%;top:26%;width:27%}.stage-c .drawer{left:42%}.stage-c .plant{left:6%;top:19%}.stage-c .poster{left:25%;top:13%;width:27%}.stage-c .monitor{left:59%;width:27%}.stage-mark{font-size:12px;font-weight:bold;color:#64765c}.safe .dial{pointer-events:none}.modal .stage-choice:disabled{opacity:.5}.modal .stage-choice:disabled small{color:#666} @media(max-width:400px){header .brand{font-size:20px}.top-actions a,.top-actions button{font-size:11px;padding:7px}.top-actions{gap:4px}.clock{font-size:16px}}
-</style></head>
-<body><main>
-<header><div><div class="brand">Philot<span>Ö</span>ts <span style="font-size:15px;color:#657267">ESCAPE</span></div><div class="episode" id="episode">EPISODE 01 / ROBOT LAB</div></div><div class="top-actions"><button id="menu" aria-label="ステージ選択">ステージ</button><a href="../../" aria-label="PhilotÖtsトップへ">ホーム</a><div class="clock" id="timer">00:00</div></div></header>
-<h1>ロボット研究所からの脱出</h1><p class="sub"><span id="stageLabel" class="stage-mark"></span>　気になる場所をタップして、Stewartと謎を解こう。</p>
-<div class="room-bar"><strong id="roomTitle">研究室</strong><span id="roomCount">1 / 3</span></div>
+</style><style>
+.room[data-room=experiment]{background:linear-gradient(180deg,#dbe6df 0 73%,#b3a68b 73%)}.room[data-room=exit]{background:linear-gradient(180deg,#dee2d3 0 73%,#afa491 73%)}.nav{grid-template-columns:44px 1fr 44px}.dots{gap:2px}.dots button{padding:0 4px;font-size:11px;min-height:44px;height:44px;white-space:nowrap}.slots{grid-template-columns:repeat(5,minmax(0,1fr))}.item .in-name{font-size:10px}.scene .hot:focus-visible{outline:4px solid #f2c14e;outline-offset:1px}.wallclock{left:18%;top:13%;width:27%;height:32%;background:#f8edc8;border:4px solid #8d7552;border-radius:50%;box-shadow:4px 4px #0002;position:absolute}.dialface{width:83%;aspect-ratio:1;position:relative;border-radius:50%;display:block;background:#fffbee;border:1px solid #a0906c}.dialface .n{position:absolute;font-size:2.7cqw;font-weight:bold;transform:translate(-50%,-50%)}.dialface:before{content:'';position:absolute;left:48%;bottom:50%;height:37%;width:4%;background:#53665d;border-radius:3px;transform-origin:50% 100%}.dialface:after{content:'';position:absolute;left:47%;bottom:50%;height:27%;width:6%;background:#263c36;border-radius:3px;transform-origin:50% 100%;transform:rotate(210deg)}.clock-detail{display:flex;justify-content:center;padding:12px}.clock-detail .dialface{width:160px}.clock-detail .dialface .n{font-size:16px}.clock-detail .dialface:before,.clock-detail .dialface:after{width:4px;left:calc(50% - 2px)}.drawer{left:16%;top:68%;width:30%;height:17%}.vent{left:49%;top:69%;width:20%;height:17%;background:repeating-linear-gradient(0deg,#687d76 0 14%,#334b47 15% 20%);border:3px solid #475f57}.vent.open{background:#344d49;color:#e3f1b9}.vent .screws{inset:5%;opacity:.8}.tag{position:absolute;left:0;right:0;bottom:3%;font-size:2.3cqw;color:#f3e8ce}.toolbox{left:14%;top:40%;height:22%;width:34%}.toolbox .tag{bottom:5%}.toolbox small{margin-bottom:3%}.toolbox .display{font-size:2.5cqw;width:70%;padding:2px}.locker{left:9%;top:15%;width:27%;height:62%;background:repeating-linear-gradient(#82988e 0 30%,#4e665d 31% 33%);border:4px solid #48645a;gap:14%;color:#fff7dd}.locker .display{width:60%;font-size:3.1cqw}.locker .handle{width:25%;height:12%;border:2px solid #53655e;background:#c3cdb8;border-radius:4px}.bench{position:absolute;left:41%;top:64%;width:55%;height:9%;background:#b38e5e;border:2px solid #735d3f;border-radius:4px}.bench:after{content:'';position:absolute;right:10%;top:100%;width:9%;height:20cqw;border:2px solid #735d3f;background:#b38e5e}.projector{left:41%;top:40%;width:28%;height:23%;background:#617d78;color:#eff5d8;border:3px solid #344e49;justify-content:space-around}.lensHole{border:3px solid #a5c3ba;background:#203e3d;width:41%;aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 3px #607e77}.projector.ready .lensHole{background:conic-gradient(#d7efb5,#e7ca93,#b3d6eb,#d7efb5);box-shadow:0 0 15px #d7f1c7}.screen-wall{left:39%;top:12%;width:32%;height:24%;background:#fff6d6;border:4px solid #877c60;gap:6%}.writer{left:74%;top:41%;width:24%;height:22%;background:#788e86;color:#e9f1de;border:3px solid #3d5b52;gap:10%}.writer .display{font-size:2.6cqw;width:90%}.writer .slot{height:13%;width:75%}.toolbox.done,.safe.done{filter:saturate(.7)}.door .lock{white-space:nowrap}.panel .screws{pointer-events:none}.room[data-room=lab] .robot-scene{left:71%;top:65%;width:21%;height:30%}.room[data-room=storage] .robot-scene{left:57%;top:67%;width:17%;height:30%}.room[data-room=experiment] .robot-scene{left:43%;top:75%;width:15%;height:24%}.room[data-room=exit] .robot-scene{left:74%;top:64%;width:20%;height:32%}.rune-input{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.rune-input button{font-size:28px;min-height:54px}.rune-display{display:flex;justify-content:center;gap:9px;padding:12px;border-radius:9px;background:#304b40;color:#e4f1bf;margin:8px 0;font-size:23px;font-weight:bold}.rune-display span{background:#ffffff18;min-width:34px;text-align:center;border-radius:4px}.dial-input{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.dial-input button{min-height:65px;font-size:28px;display:grid;place-items:center}.dial-input small{font-size:11px;color:#586c5d}.tooltips{font-size:12px;color:#61725f}@media(max-width:380px){header{flex-wrap:wrap}.top-actions{margin-left:auto}.item .in-name{font-size:9px}}.menu-home{display:inline-block;padding:10px;color:#4b7051;font-weight:bold}.modal .note-list li{margin-bottom:8px}.modal .clue-card .big{letter-spacing:.05em}.item .in-name{word-break:normal;overflow-wrap:anywhere}.modal .close{flex:none}.final-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.final-grid div{background:#ece7d6;border-radius:7px;padding:8px;font-size:12px}.label-chip{background:#fff6dc;padding:2px 5px;border-radius:4px;color:#5e6454}.start-row{display:flex;align-items:center;justify-content:space-around;gap:12px}.main-stat{text-align:center;padding:8px;background:#e8edd7;border-radius:8px;font-size:12px}.main-stat b{display:block;font-size:22px}.museum{font-size:12px;color:#627269}.modal .reward{line-height:1.2}
+</style></head><body><main>
+<header><div><div class="brand">Philot<span>Ö</span>ts <span style="font-size:15px;color:#657267">ESCAPE</span></div><div class="episode">EPISODE 01 / ROBOT LAB</div></div><div class="top-actions"><button id="menu">メニュー</button><a href="../../">ホーム</a><span id="timer" class="clock">00:00</span></div></header>
+<h1>ロボット研究所からの脱出</h1><p class="sub">気になる場所をタップして、Stewartと連なった謎を解こう。</p>
+<div class="room-bar"><strong id="roomTitle">研究室</strong><span id="roomCount">1 / 4</span></div>
 <div class="scene" aria-label="研究所の探索画面">
-<section class="room" data-room="lab"><div class="rail"></div><div class="pipe"></div><div class="walltag">LAB A</div><button class="hot poster" data-action="poster" aria-label="壁のポスターを調べる"><small>PASS CODE</small><div class="symbols" id="posterSymbols"></div><small id="posterRule">→ → →</small></button><button class="hot monitor" data-action="monitor" aria-label="モニターを調べる"><div class="display">SYSTEM</div><small>OFFLINE</small></button><div class="desk"></div><button class="hot drawer" data-action="drawer" aria-label="引き出しを調べる"><i></i><i></i></button><button class="hot plant" data-action="plant" aria-label="植木鉢を調べる"><span class="leaf"></span><span class="leaf two"></span><span class="pot">✿</span></button><img class="robot-scene stewart" alt="Stewart"></section>
-<section class="room" data-room="storage" hidden><div class="rail"></div><div class="walltag">STORAGE</div><div class="shelf"></div><div class="crate"></div><button class="hot jars" data-action="jars" aria-label="3つのビンを調べる"><span class="jar red" id="jarStar"></span><span class="jar blue" id="jarTri"></span><span class="jar green" id="jarDot"></span></button><button class="hot toolbox" data-action="toolbox" aria-label="工具箱を調べる"><small>TOOLS</small><i></i></button><button class="hot books" data-action="books" aria-label="本を調べる"><i></i><i></i><i></i></button><button class="hot safe" data-action="safe" aria-label="金庫を調べる"><small>SAFE</small><span class="display" id="safeText">···</span><span class="dial"></span></button><img class="robot-scene stewart" alt="Stewart" style="left:56%;top:63%;width:18%;height:34%"></section>
-<section class="room" data-room="exit" hidden><div class="rail"></div><div class="pipe" style="left:96%;width:3%"></div><div class="walltag">EXIT</div><button class="hot door" data-action="door" aria-label="隠し扉の周りを調べる"><span class="window"></span><span class="lock" id="doorText">LOCKED</span></button><button class="hot panel" data-action="panel" aria-label="壁の金属板を調べる"><span class="screws"></span><span id="panelText">⚡</span><small>POWER</small></button><button class="hot terminal" data-action="terminal" aria-label="カード読み取り機を調べる"><span class="lamp" id="lamp"></span><span class="slot"></span><small>CARD</small></button><img class="robot-scene stewart" alt="Stewart"></section>
+<section class="room" data-room="lab"><div class="rail"></div><div class="pipe"></div><div class="walltag">LAB A</div>
+<button class="hot wallclock" data-action="clock" aria-label="壁の時計を調べる"><span class="dialface"><span class="n" style="left:50%;top:12%">12</span><span class="n" style="left:89%;top:50%">3</span><span class="n" style="left:50%;top:89%">6</span><span class="n" style="left:11%;top:50%">9</span></span></button>
+<button class="hot monitor" data-action="monitor" aria-label="モニターを調べる"><div class="display">SYSTEM</div><small id="monitorLabel">OFFLINE</small></button><div class="desk"></div>
+<button class="hot drawer" data-action="drawer" aria-label="引き出しを調べる"><i></i><i></i><span id="drawerLock" style="position:absolute;right:7%;top:30%">🔒</span></button>
+<button class="hot vent" data-action="vent" aria-label="机の下のネジ付きカバーを調べる"><span class="screws"></span><small id="ventLabel"></small></button>
+<button class="hot plant" data-action="plant" aria-label="植木鉢を調べる"><span class="leaf"></span><span class="leaf two"></span><span class="pot">✿</span></button><img class="robot-scene stewart" alt="Stewart"></section>
+<section class="room" data-room="storage" hidden><div class="rail"></div><div class="walltag">STORAGE</div><div class="shelf"></div><div class="crate"></div>
+<button class="hot jars" data-action="jars" aria-label="3つのビンを調べる"><span class="jar red">★★★★</span><span class="jar blue">▲▲</span><span class="jar green">●●●●●●</span></button>
+<button class="hot toolbox" data-action="toolbox" aria-label="工具箱を調べる"><small>TOOLS</small><div class="display" id="toolboxLabel">★ ▲ ●</div><small class="tag">No. 5</small></button>
+<button class="hot books" data-action="books" aria-label="本棚を調べる"><i></i><i></i><i></i></button>
+<button class="hot safe" data-action="safe" aria-label="金庫を調べる"><small>SAFE</small><span class="display" id="safeText">···</span><span class="dial"></span></button><img class="robot-scene stewart" alt="Stewart"></section>
+<section class="room" data-room="experiment" hidden><div class="rail"></div><div class="walltag">OPTICS</div><div class="bench"></div>
+<button class="hot locker" data-action="locker" aria-label="実験ロッカーを調べる"><small>LOCKER</small><span id="lockerLabel" class="display">··</span><span class="handle"></span></button>
+<button class="hot screen-wall" data-action="screen" aria-label="投影スクリーンを調べる"><small>SCREEN</small><span id="screenLabel">···</span></button>
+<button class="hot projector" data-action="projector" aria-label="投影装置を調べる"><span class="lensHole"></span><small>LIGHT</small></button>
+<button class="hot writer" data-action="writer" aria-label="カード書き込み機を調べる"><small>WRITER</small><span class="display" id="writerLabel">OFF</span><span class="slot"></span></button><img class="robot-scene stewart" alt="Stewart"></section>
+<section class="room" data-room="exit" hidden><div class="rail"></div><div class="pipe" style="left:96%;width:3%"></div><div class="walltag">EXIT</div>
+<button class="hot door" data-action="door" aria-label="隠し扉を調べる"><span class="window"></span><span class="lock" id="doorText">LOCKED</span></button>
+<button class="hot panel" data-action="panel" aria-label="壁の金属板を調べる"><span class="screws"></span><span id="panelText">⚡</span><small>POWER</small></button>
+<button class="hot terminal" data-action="terminal" aria-label="カード読み取り機を調べる"><span class="lamp" id="lamp"></span><span class="slot"></span><small>CARD</small></button><img class="robot-scene stewart" alt="Stewart"></section>
 </div>
 <nav class="nav" aria-label="部屋を見回す"><button id="prev" aria-label="左を見る">‹</button><div class="dots" id="rooms"></div><button id="next" aria-label="右を見る">›</button></nav>
-<div class="message" aria-live="polite"><img class="stewart" alt=""><div><strong>Stewart</strong><p id="message">あれ？ 出口が開かないよ。いっしょに調べてみよう！</p></div></div>
+<div class="message" aria-live="polite"><img class="stewart" alt=""><div><strong>Stewart</strong><p id="message">手がかりを探そう！</p></div></div>
 <section class="inventory"><div class="inv-head">もちもの <span>選んでから使いたい場所をタップ</span></div><div class="slots" id="items"></div><div class="bar"><button class="combine" id="combine">＋ 組み合わせ</button><button id="notes">メモ</button><button id="hint">ヒント</button></div></section>
-<p class="progress" id="progress"></p>
-</main>
-<div class="overlay" id="overlay" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><div class="modal-head"><h2 id="dialogTitle"></h2><button class="close" id="close" aria-label="閉じる">×</button></div><div id="dialogBody"></div></section></div>
+<p class="progress" id="progress"></p></main>
+<div id="overlay" class="overlay" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><div class="modal-head"><h2 id="dialogTitle"></h2><button class="close" id="close" aria-label="閉じる">×</button></div><div id="dialogBody"></div></section></div>
 <script>
-const ROBOT='../../stewart-original.svg';
+'use strict';
+const ROBOT='../../stewart-original.svg', $=id=>document.getElementById(id);
 document.querySelectorAll('.stewart').forEach(img=>img.src=ROBOT);
-const $=id=>document.getElementById(id);
-const objects={handle:{name:'持ち手',icon:'🟤'},bit:{name:'金属の棒',icon:'🔩'},driver:{name:'ドライバー',icon:'🪛'},cell:{name:'エネルギーセル',icon:'🔋'},card:{name:'カードキー',icon:'💳'}};
-const roomNames=['研究室','保管室','出口'];const roomKeys=['lab','storage','exit'];
-const STAGES=[
-{name:'停止した研究室',order:['★','▲','●'],counts:{'★':4,'▲':2,'●':6},delta:0,seq:[],desc:'基礎：観察と道具の使い方'},
-{name:'冷却実験室',order:['●','★','▲'],counts:{'★':3,'▲':5,'●':2},delta:0,seq:['▲','●','★'],desc:'応用：順番と認証パネル'},
-{name:'中央制御室',order:['▲','●','★'],counts:{'★':2,'▲':5,'●':3},delta:1,seq:['●','▲','★','▲'],desc:'挑戦：計算暗号と連続認証'}
-];let level=0,s,room=0,selected=null,matching=false,code='',seqInput=[],startTime=0,elapsed=0,tick=null,lastHint='',hintLevel=0,playing=false;
-const symbolClass={'★':'red','▲':'blue','●':'green'};
-const stage=()=>STAGES[level],isOpen=()=>s.card&&(stage().seq.length===0||s.sequence);
-function expectedCode(){return stage().order.map(x=>stage().counts[x]+stage().delta).join('')}
-function symbolHtml(x){return '<span class="'+symbolClass[x]+'">'+x+'</span>'}
-function stageNotes(){let st=stage();return {poster:'ポスター：'+st.order.join(' → ')+(st.delta?'（それぞれの個数に1を足す）':''),jars:'ビンの中：★ が'+st.counts['★']+'個、▲ が'+st.counts['▲']+'個、● が'+st.counts['●']+'個',books:'整備：工具は2つの部品を組み合わせる。'+(st.seq.length?' 認証の順番：'+st.seq.join(' → '):''),monitor:'モニター：電源を直してからカードキーを使う'} }
-const STORAGE='philotots.escape.production.v1:';const memoryStore=Object.create(null);
-function readStore(k,fallback){try{const v=localStorage.getItem(STORAGE+k);return v?JSON.parse(v):(k in memoryStore?memoryStore[k]:fallback)}catch{return k in memoryStore?memoryStore[k]:fallback}}
-function writeStore(k,v){memoryStore[k]=JSON.parse(JSON.stringify(v));try{localStorage.setItem(STORAGE+k,JSON.stringify(v))}catch{}}
-function persist(){if(playing&&!s.won)writeStore('resume',{level,s,room,elapsed:Math.floor((Date.now()-startTime)/1000)})}
-function results(){return readStore('results',{})}
-function medal(n){return n===0?'🥇':n<=2?'🥈':'🥉'}
-function unlock(i){return i===0||!!results()[i-1]}
-function setStageVisuals(){document.querySelector('main').classList.toggle('stage-b',level===1);document.querySelector('main').classList.toggle('stage-c',level===2);$('episode').textContent='EPISODE 01 / STAGE '+(level+1);$('stageLabel').textContent='STAGE '+(level+1)+' · '+stage().name;$('posterSymbols').innerHTML=stage().order.map(symbolHtml).join('');$('posterRule').textContent=stage().delta?'個数 + 1':'→ → →';$('jarStar').textContent='★'.repeat(stage().counts['★']);$('jarTri').textContent='▲'.repeat(stage().counts['▲']);$('jarDot').textContent='●'.repeat(stage().counts['●']);}
-
-const initial=()=>({inv:[],found:{},notes:{},safe:false,panel:false,powered:false,card:false,sequence:false,won:false,hints:0});
-function say(t){$('message').textContent=t}
+const rooms=['研究室','保管室','実験室','出口'];
+const objects={key:{name:'小さな鍵',icon:'🔑'},handle:{name:'持ち手',icon:'🟤'},bit:{name:'金属の棒',icon:'🔩'},driver:{name:'ドライバー',icon:'🪛'},paperA:{name:'紙の左側',icon:'📄'},paperB:{name:'紙の右側',icon:'📄'},paper:{name:'暗号の紙',icon:'📜'},cell:{name:'エネルギーセル',icon:'🔋'},blank:{name:'空カード',icon:'💳'},prism:{name:'プリズム',icon:'🔶'},card:{name:'カードキー',icon:'💳'}};
+const noteLabels={clock:'研究室の時計：7時',jars:'保管室のビン：★ 4個、▲ 2個、● 6個',books:'工具箱：角が少ない順に ●・▲・★ を押す。',toolsTag:'工具箱の管理番号：5',paper:'暗号の紙：★ → ▲ → ● の個数に、それぞれ1を足す。',monitor:'モニター：実験ロッカーの番号は 3 → 6 → 12 → 24 → ？',screen:'投影スクリーン：左から ▲ → ● → ★',reader:'最後の認証：時計の時 → 最少のビンの個数 → 工具箱の管理番号'};
+const achievements=['drawer','toolbox','driver','vent','paper','safe','panel','powered','locker','projector','writer','reader','pin'];
+const sym={'★':'red','▲':'blue','●':'green'};
+const symbols=['★','▲','●'];
+const classSym=x=>'<span class="'+sym[x]+'">'+x+'</span>';
+const base='philotots.escape.single.v2:',memory={};
+const init=()=>({inv:[],found:{},notes:{},done:{},hints:0,won:false});
+let s=init(),room=0,selected=null,mixing=false,playing=false,elapsed=0,startTime=0,tick=null,lastHint='',hintLevel=0,challenge=null,code='',runes=[],dials=[0,0,0];
+function read(k,fallback){try{let v=localStorage.getItem(base+k);return v?JSON.parse(v):(k in memory?memory[k]:fallback)}catch{return k in memory?memory[k]:fallback}}
+function write(k,v){memory[k]=JSON.parse(JSON.stringify(v));try{localStorage.setItem(base+k,JSON.stringify(v))}catch{}}
+function time(){return playing?Math.max(0,Math.floor((Date.now()-startTime)/1000)):elapsed}
 function format(n){return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
-function getBest(){return results()[level]||null}
-function saveBest(){let all=results(),b=all[level];all[level]={time:b?Math.min(b.time,elapsed):elapsed,hints:b?Math.min(b.hints,s.hints):s.hints};writeStore('results',all);writeStore('resume',null)}
-function stageMenu(){persist();playing=false;clearInterval(tick);let all=results(),saved=readStore('resume',null);modal('ステージをえらぶ','<p>研究所に閉じ込められたStewart。手がかりを探し、脱出しよう！</p><p class="mini">全3ステージ。クリアすると次の研究室が開くよ。クリアタイムとメダルはこの端末に記録されるよ。</p>'+(saved?button('途中から再開 · STAGE '+(saved.level+1),'resume'):'')+'<div class="stage-menu">'+STAGES.map((st,i)=>'<button class="stage-choice" '+(!unlock(i)?'disabled':'')+' data-modal="stage:'+i+'"><span class="stage-num">'+(i+1)+'</span><span><b>'+st.name+'</b><small>'+st.desc+(all[i]?' · '+format(all[i].time):'')+'</small></span><span class="stage-medal">'+(all[i]?medal(all[i].hints):unlock(i)?'›':'🔒')+'</span></button>').join('')+'</div>',false)}
-
+function persist(){if(playing&&!s.won)write('resume',{s,room,elapsed:time()})}
+function say(t){$('message').textContent=t}
+function has(id){return s.inv.includes(id)}
+function found(id){return !!s.found[id]}
+function done(id){return !!s.done[id]}
+function get(id){if(!found(id)){s.found[id]=true;s.inv.push(id)}}
+function use(id){s.inv=s.inv.filter(x=>x!==id);if(selected===id)selected=null}
+function record(id){s.notes[id]=true}
+function mark(id){s.done[id]=true}
+function badgeFor(n){return n===0?'🥇':n<=3?'🥈':'🥉'}
 function update(){
-document.querySelectorAll('.room').forEach((v,i)=>v.hidden=i!==room);$('roomTitle').textContent=roomNames[room];$('roomCount').textContent=(room+1)+' / 3';
-$('rooms').innerHTML=roomNames.map((v,i)=>'<button data-room-index="'+i+'" class="'+(i===room?'active':'')+'" aria-current="'+(i===room?'true':'false')+'">'+v+'</button>').join('');
-$('items').innerHTML=Array.from({length:5},(_,i)=>{let id=s.inv[i];return id?'<button class="item filled '+(selected===id?'selected':'')+'" data-item="'+id+'" aria-pressed="'+(selected===id)+'"><span class="glyph">'+objects[id].icon+'</span><span class="in-name">'+objects[id].name+'</span></button>':'<button disabled class="item empty" aria-label="空き">·</button>'}).join('');
-$('combine').textContent=matching?'組み合わせ中…':'＋ 組み合わせ';$('combine').disabled=s.inv.length<2;
-$('safeText').textContent=s.safe?'OPEN':'···';$('panelText').textContent=s.panel?(s.powered?'●':'⊕'):'⚡';
-document.querySelector('[data-action=panel]').classList.toggle('exposed',s.panel);$('lamp').classList.toggle('on',s.powered);
-document.querySelector('[data-action=door]').classList.toggle('open',isOpen());$('doorText').textContent=isOpen()?'OPEN':'LOCKED';
-$('progress').textContent='仕掛け '+[s.safe,s.found.driver,s.panel,s.powered,s.card,...(stage().seq.length?[s.sequence]:[])].filter(Boolean).length+' / '+(stage().seq.length?6:5)+'　｜　ヒント '+s.hints+' 回';persist();
+ document.querySelectorAll('.room').forEach((v,i)=>v.hidden=i!==room);
+ $('roomTitle').textContent=rooms[room];$('roomCount').textContent=(room+1)+' / 4';
+ $('rooms').innerHTML=rooms.map((n,i)=>'<button data-room-index="'+i+'" class="'+(room===i?'active':'')+'" aria-current="'+(room===i?'true':'false')+'">'+n+'</button>').join('');
+ $('items').innerHTML=Array.from({length:Math.max(5,s.inv.length)},(_,i)=>{let id=s.inv[i];return id?'<button class="item filled '+(selected===id?'selected':'')+'" data-item="'+id+'" aria-pressed="'+(selected===id)+'"><span class="glyph">'+objects[id].icon+'</span><span class="in-name">'+objects[id].name+'</span></button>':'<button disabled class="item empty" aria-label="空き">·</button>'}).join('');
+ $('combine').disabled=s.inv.length<2;$('combine').textContent=mixing?'組み合わせ中…':'＋ 組み合わせ';
+ $('monitorLabel').textContent=done('powered')?'ONLINE':'OFFLINE';$('drawerLock').textContent=done('drawer')?'':'🔒';
+ $('ventLabel').textContent=done('vent')?'OPEN':'';document.querySelector('[data-action=vent]').classList.toggle('open',done('vent'));
+ $('toolboxLabel').textContent=done('toolbox')?'OPEN':'★ ▲ ●';$('safeText').textContent=done('safe')?'OPEN':'···';
+ $('lockerLabel').textContent=done('locker')?'OPEN':'··';
+ $('screenLabel').innerHTML=done('projector')?['▲','●','★'].map(classSym).join(' '):'···';
+ $('writerLabel').textContent=done('writer')?'DONE':done('powered')?'READY':'OFF';
+ document.querySelector('[data-action=projector]').classList.toggle('ready',done('projector'));
+ $('panelText').textContent=done('panel')?(done('powered')?'●':'⊕'):'⚡';document.querySelector('[data-action=panel]').classList.toggle('exposed',done('panel'));
+ $('lamp').classList.toggle('on',done('powered'));document.querySelector('[data-action=door]').classList.toggle('open',done('pin'));$('doorText').textContent=done('pin')?'OPEN':'LOCKED';
+ $('progress').textContent='解いた仕掛け '+achievements.filter(done).length+' / '+achievements.length+'　｜　ヒント '+s.hints+' 回';
+ persist()
 }
 function modal(title,html,closable=true){$('dialogTitle').textContent=title;$('dialogBody').innerHTML=html;$('close').hidden=!closable;$('overlay').hidden=false}
-function close(){if(!$('close').hidden)$('overlay').hidden=true}
+function close(){if(!$('close').hidden){$('overlay').hidden=true;challenge=null}}
 function button(label,action,cls='primary'){return '<button class="'+cls+'" data-modal="'+action+'">'+label+'</button>'}
-function add(id){if(!s.found[id]){s.found[id]=true;s.inv.push(id);say(objects[id].name+'を手に入れたよ！');update();return true}return false}
-function remove(id){s.inv=s.inv.filter(x=>x!==id);if(selected===id)selected=null}
-function record(id){s.notes[id]=true}
-function inspect(id){if(s.won)return;matching=false;
-switch(id){
-case 'poster':record('poster');modal('壁のポスター','<div class="clue-card center"><p>PASS CODE</p><div class="big">'+stage().order.map(symbolHtml).join(' → ')+'</div><p>'+(stage().delta?'この順番で、それぞれの形の個数に1を足す。':'この順番を忘れないで。')+'</p></div><p class="mini">メモに記録したよ。</p>');say('暗号の順番を表しているみたい。');break;
-case 'monitor':record('monitor');modal('研究所のモニター','<div class="code-display">'+(s.powered?'ONLINE':'OFFLINE')+'</div><p>非常用の出口を開くには、電源を復旧してからカードキーを使うこと。</p><p class="mini">メモに記録したよ。</p>');break;
-case 'drawer':modal('机の引き出し',s.found.handle?'<p>引き出しの中は空っぽだ。</p>':'<p>何かの工具の持ち手が入っている。</p><div class="reward center">🟤</div>'+button('持ち手を取る','take:handle'));break;
-case 'plant':modal('植木鉢','<p>'+ (s.found.cell?'鉢のかげにはもう何もない。':'鉢のかげに、小さなエネルギーセルが落ちている！')+'</p>'+(!s.found.cell?'<div class="reward center">🔋</div>'+button('セルを取る','take:cell'):''));break;
-case 'jars':record('jars');modal('棚の3つのビン','<div class="jar-detail">'+['★','▲','●'].map((x,i)=>'<div class="'+symbolClass[x]+'">'+Array.from({length:stage().counts[x]},()=>x).join(' ')+'<small>'+['星','三角','丸'][i]+'</small></div>').join('')+'</div><p>それぞれの形が何個入っているかな？</p><p class="mini">観察した内容をメモに記録したよ。</p>');break;
-case 'toolbox':modal('工具箱',s.found.bit?'<p>工具箱は空っぽだ。</p>':'<p>先が細くなった金属の棒がある。</p><div class="reward center">🔩</div>'+button('金属の棒を取る','take:bit'));break;
-case 'books':record('books');modal('整備マニュアル','<div class="clue-card center"><div class="big">🟤 ＋ 🔩</div><p>工具の部品は、組み合わせると使えるようになる。</p></div>'+(stage().seq.length?'<div class="clue-card center"><p>認証パネルの入力順</p><div class="big">'+stage().seq.map(symbolHtml).join(' ')+'</div></div>':'')+'<p class="mini">メモに記録したよ。</p>');break;
-case 'safe':if(s.safe){modal('開いた金庫','<p>金庫は空っぽだ。カードキーはもう取り出したよ。</p>');break}code='';modal('3桁の暗証番号','<p>3つの数字を順番に入力しよう。</p><div class="code-display" id="codeView">_ _ _</div><div class="status-text" id="codeStatus"></div><div class="keypad">'+['1','2','3','4','5','6','7','8','9','消す','0','開く'].map(x=>'<button data-key="'+x+'">'+x+'</button>').join('')+'</div>');break;
-case 'panel':if(!s.panel){if(selected==='driver'){s.panel=true;selected=null;say('ネジを外したら、電源の差し込み口が現れた！');modal('壁の金属板','<p>工具で板を外すことができた。中には丸い差し込み口がある。</p><div class="center reward">⊕</div>');}else modal('壁の金属板','<p>4つのネジで固定されている。手だけでは外せそうにない。</p>');}
-else if(!s.powered){if(selected==='cell'){s.powered=true;remove('cell');say('電源が復旧した！ 読み取り機が光っている。');modal('電源が復旧！','<div class="reward center">⚡</div><p>エネルギーセルがぴったりはまった。</p>');}else modal('電源の差し込み口','<p>何かをはめ込めそうな穴がある。</p>');}
-else modal('電源装置','<p>電源は正常だ。緑のランプが光っている。</p>');break;
-case 'terminal':if(!s.powered){modal('カード読み取り機','<p>ランプが消えている。電源が来ていないようだ。</p>');}
-else if(s.card){if(isOpen())modal('カード読み取り機','<p>認証済み。出口のロックが解除された。</p>');else sequencePanel();}
-else if(selected==='card'){s.card=true;remove('card');if(stage().seq.length){say('カード認証成功！ もう一つ認証が必要だ。');sequencePanel()}else{say('認証成功！ 壁の扉が開いたよ！');modal('認証成功','<div class="reward center">🔓</div><p>壁のパネルが横に動いた。隠し扉だったんだ！</p>');}}
-else modal('カード読み取り機','<p>緑のランプがついている。細長いカードを入れられそう。</p>');break;
-case 'door':if(isOpen()){win()}else modal('大きな壁のパネル','<p>壁のように見えるけど、真ん中にすき間がある。右の読み取り機につながっているみたい。</p>');break;
-}update()
+function detail(icon,text){return '<div class="reward center">'+icon+'</div><p>'+text+'</p>'}
+function openNumber(type,len,title,description){challenge={type,len};code='';modal(title,'<p>'+description+'</p><div class="code-display" id="codeView">'+Array(len).fill('_').join(' ')+'</div><div class="status-text" id="codeStatus"></div><div class="keypad">'+['1','2','3','4','5','6','7','8','9','消す','0','開く'].map(x=>'<button data-key="'+x+'">'+x+'</button>').join('')+'</div>')}
+function keypad(k){if(!challenge)return;let {type,len}=challenge;if(k==='消す')code=code.slice(0,-1);else if(k==='開く'){
+ const answers={safe:'537',locker:'48',pin:'725'};
+ if(code===answers[type]){
+  mark(type);challenge=null;
+  if(type==='safe'){use('paper');get('cell');get('blank');say('金庫からセルと空カードを発見！');modal('金庫が開いた！',detail('🔋 💳','エネルギーセルと空カードを手に入れた。カードにはまだ何も記録されていない。'))}
+  else if(type==='locker'){get('prism');say('プリズムを手に入れたよ。');modal('実験ロッカーが開いた！',detail('🔶','光を分けるプリズムが入っていた。'))}
+  else{say('最後の暗証番号が合った！ 隠し扉が開いたよ！');modal('認証完了！',detail('🔓','壁が動き、出口が現れた！'))}update();return
+ }
+ $('codeStatus').textContent=code.length!==len?len+'桁入力してね。':'番号が違うみたい。もう一度！';code='';
+ }else if(code.length<len){code+=k;$('codeStatus').textContent=''}
+ $('codeView').textContent=code.padEnd(len,'_').split('').join(' ')
 }
-function sequencePanel(){seqInput=[];modal('シンボル認証','<p>整備マニュアルにある順序で、'+stage().seq.length+'つのシンボルを入力しよう。</p><div id="seqOut" class="seq-output">'+'＿'.repeat(stage().seq.length)+'</div><div id="seqStatus" class="status-text"></div><div class="seq-buttons">'+['★','▲','●'].map(x=>'<button data-seq="'+x+'">'+symbolHtml(x)+'</button>').join('')+'</div>'+button('入力を消す','clearSeq','secondary'))}
+function openTools(){runes=[];challenge={type:'toolbox',len:3};modal('工具箱の図形ロック','<p>管理番号 No. 5 — 3つの図形を正しい順番で押そう。</p><div class="rune-display" id="runeView"><span>＿</span><span>＿</span><span>＿</span></div><div id="runeStatus" class="status-text"></div><div class="rune-input">'+symbols.map(x=>'<button data-rune="'+x+'">'+classSym(x)+'</button>').join('')+'</div>'+button('入力を消す','clearRunes','secondary'))}
+function runeInput(x){runes.push(x);$('runeView').innerHTML=Array.from({length:3},(_,i)=>'<span>'+(runes[i]||'＿')+'</span>').join('');if(runes.length===3){if(runes.join('')==='●▲★'){mark('toolbox');get('bit');say('工具箱が開いたよ！');modal('工具箱が開いた！',detail('🔩','ドライバーの先端のような金属の棒を手に入れた。'));update()}else{$('runeStatus').textContent='順番が違う。';runes=[];$('runeView').innerHTML='<span>＿</span><span>＿</span><span>＿</span>'}}}
+function drawDials(){return dials.map((v,i)=>'<button data-dial="'+i+'">'+classSym(symbols[v])+'<small>'+['左','中央','右'][i]+'</small></button>').join('')}
+function openWriter(){dials=[0,0,0];challenge={type:'writer'};modal('カード書き込み機','<p>3つのダイヤルをタップして、認証用の図形を合わせよう。</p><div class="dial-input" id="dials">'+drawDials()+'</div><div class="status-text" id="dialStatus"></div>'+button('カードに書き込む','writeCard'))}
+function cardWrite(){if(dials.map(v=>symbols[v]).join('')==='▲●★'){mark('writer');use('blank');get('card');selected=null;say('カードキーが完成した！');modal('書き込み成功！',detail('💳','空カードが認証用カードキーに変わった！'));update()}else $('dialStatus').textContent='図形の組み合わせが違うよ。'}
+function inspect(id){if(s.won||!playing)return;mixing=false;
+ switch(id){
+ case 'clock':record('clock');modal('止まった時計','<div class="clock-detail"><span class="dialface"><span class="n" style="left:50%;top:12%">12</span><span class="n" style="left:89%;top:50%">3</span><span class="n" style="left:50%;top:89%">6</span><span class="n" style="left:11%;top:50%">9</span><span class="n" style="left:29%;top:83%">7</span></span></div><p>7時を指したまま止まっている。</p><p class="mini">メモに記録したよ。</p>');break;
+ case 'plant':modal('植木鉢',found('key')?'<p>鉢のかげには何もない。</p>':detail('🔑','鉢を持ち上げると小さな鍵があった！')+button('鍵を取る','take:key'));break;
+ case 'drawer':
+  if(done('drawer'))modal('開いた引き出し','<p>もう中には何もない。</p>');
+  else if(selected==='key'){mark('drawer');use('key');get('handle');get('paperA');say('引き出しから持ち手と紙の切れ端を発見！');modal('引き出しが開いた！',detail('🟤 📄','工具の持ち手と破れた紙の左側が入っていた。'))}
+  else modal('机の引き出し','<p>小さな鍵穴がある。引き出しはロックされている。</p>');break;
+ case 'monitor':
+  if(!done('powered'))modal('研究所のモニター','<div class="code-display">OFFLINE</div><p>電源が切れている。復旧したら何か情報が表示されそうだ。</p>');
+  else{record('monitor');modal('復旧したモニター','<div class="clue-card center"><p>実験ロッカー：次にくる数を求めよ。</p><div class="big" style="font-size:24px">3 → 6 → 12 → 24 → ？</div></div><p class="mini">メモに記録したよ。</p>')}break;
+ case 'books':record('books');modal('整備マニュアル','<div class="clue-card center"><p>工具箱の認証ルール</p><div class="big">'+['●','▲','★'].map(classSym).join('　')+'</div><p>角が少ない図形から順に押すこと。</p></div><p>工具は2つの部品を組み合わせて使う。</p>');break;
+ case 'jars':record('jars');modal('棚の3つのビン','<div class="jar-detail"><div class="red">★ ★<br>★ ★<small>星</small></div><div class="blue">▲ ▲<small>三角</small></div><div class="green">● ●<br>● ●<br>● ●<small>丸</small></div></div><p>それぞれの形の数をメモしたよ。</p>');break;
+ case 'toolbox':record('toolsTag');if(done('toolbox'))modal('開いた工具箱','<p>工具箱は空だ。管理番号は No. 5。</p>');else openTools();break;
+ case 'vent':
+  if(done('vent'))modal('開いた通気口','<p>紙はもう取り出したよ。</p>');
+  else if(selected==='driver'){mark('vent');selected=null;get('paperB');say('通気口から紙の右側を発見！');modal('通気口を開けた！',detail('📄','中に破れた紙の右側が落ちていた。'))}
+  else modal('机の下の通気口','<p>4本のネジがついた金属のカバー。すき間から紙が見える。</p>');break;
+ case 'safe':if(done('safe'))modal('開いた金庫','<p>中はもう空っぽだ。</p>');else if(!done('safeReady')){if(selected==='paper'){mark('safeReady');selected=null;say('照合紙が読み込まれた。暗証番号を入力しよう！');openNumber('safe',3,'金庫の暗証番号','照合紙が認識された。3桁の数字を入力しよう。')}else modal('金庫','<p>照合用の紙を読み込ませると、暗証番号が入力できる仕組みだ。</p>')}else openNumber('safe',3,'金庫の暗証番号','3桁の数字で開く金庫。');break;
+ case 'panel':
+  if(!done('panel')){if(selected==='driver'){mark('panel');selected=null;say('壁の板を外した！');modal('金属板を外した！','<div class="reward center">⊕</div><p>中にセルの差し込み口が見つかった。</p>')}else modal('壁の金属板','<p>ネジで固定された電源装置。工具が必要だ。</p>')}
+  else if(!done('powered')){if(selected==='cell'){mark('powered');use('cell');say('研究所の電源が復旧した！');modal('電源復旧！',detail('⚡','モニターや実験装置が動くようになった。'))}else modal('電源の差し込み口','<p>エネルギーセルが必要だ。</p>')}
+  else modal('電源装置','<p>電源は正常に動いている。</p>');break;
+ case 'locker':if(done('locker'))modal('開いたロッカー','<p>ロッカーは空だ。</p>');else if(!done('powered'))modal('実験ロッカー','<p>電子ロックに電源が来ていない。</p>');else openNumber('locker',2,'実験ロッカー','2桁の番号が必要だ。研究室のモニターに情報がありそう。');break;
+ case 'projector':
+  if(!done('powered'))modal('投影装置','<p>まだ電源が入っていない。</p>');
+  else if(done('projector'))modal('投影装置','<p>光がスクリーンに図形を映している。スクリーンを調べよう。</p>');
+  else if(selected==='prism'){mark('projector');use('prism');say('光がスクリーンに映った！');modal('投影装置が動いた！',detail('🔶','プリズムがぴったりはまった。壁のスクリーンに何か映っている！'))}
+  else modal('投影装置','<p>光を通す部品が抜けている。三角形の穴がある。</p>');break;
+ case 'screen':if(done('projector')){record('screen');modal('投影スクリーン','<div class="clue-card center"><p>カード認証用の図形</p><div class="big">'+['▲','●','★'].map(classSym).join(' → ')+'</div></div><p class="mini">メモに記録したよ。</p>')}else modal('投影スクリーン','<p>まだ何も映っていない。</p>');break;
+ case 'writer':if(!done('powered'))modal('カード書き込み機','<p>装置は停止している。</p>');else if(done('writer'))modal('カード書き込み機','<p>書き込み済み。認証カードは完成した。</p>');else if(!done('projector'))modal('カード書き込み機','<p>認証パターンを受信できていない。つながっている投影装置を調べよう。</p>');else if(selected==='blank')openWriter();else modal('カード書き込み機','<p>カードの形の差し込み口と、3つの図形ダイヤルがある。空カードを使えば書き込めそう。</p>');break;
+ case 'terminal':if(!done('powered'))modal('カード読み取り機','<p>電源が入っていない。</p>');else if(done('pin'))modal('認証済み','<p>出口のロックは解除された。</p>');else if(!done('reader')){
+  if(selected==='card'){mark('reader');use('card');say('カード認証成功！ 最後の暗証番号が必要だ。');record('reader');openFinal()}
+  else modal('カード読み取り機','<p>認証用のカードキーが必要だ。</p>')
+ }else{record('reader');openFinal()}break;
+ case 'door':if(done('pin'))win();else modal('壁の大きなパネル','<p>壁の真ん中にすき間がある。右の読み取り機と連動しているようだ。</p>');break;
+ }
+ update()
+}
+function openFinal(){openNumber('pin',3,'最後の認証','3つの数字を部屋から探し出そう。<div class="final-grid"><div>①<br>時計の<br>「時」</div><div>②<br>最も少ない<br>ビンの個数</div><div>③<br>工具箱の<br>管理番号</div></div>')}
 function selectItem(id){
-if(matching&&selected&&selected!==id){if([selected,id].includes('handle')&&[selected,id].includes('bit')){remove('handle');remove('bit');matching=false;add('driver');selected='driver';say('持ち手と金属の棒を組み合わせて、ドライバーができた！');modal('組み合わせ成功','<div class="reward center">🪛</div><p>ドライバーが完成した。ネジを外せるよ。</p>');}else{matching=false;selected=null;say('その2つは組み合わせられないね。')}update();return;}
-selected=selected===id?null:id;if(matching){say(selected?'組み合わせたい、もう1つのもちものをタップしてね。':'最初のもちものを選んでね。')}else say(selected?objects[id].name+'を選んだよ。使いたい場所をタップしよう。':'もちものの選択を解除したよ。');update()
+ if(mixing&&selected&&selected!==id){
+ const pair=[selected,id];let result=null;
+ if(pair.includes('handle')&&pair.includes('bit'))result='driver';
+ if(pair.includes('paperA')&&pair.includes('paperB'))result='paper';
+ if(result){pair.forEach(use);get(result);mark(result);mixing=false;selected=result;if(result==='paper'){record('paper');say('2枚の紙がつながった！');modal('暗号の紙が完成！','<div class="clue-card center"><p>金庫の番号</p><div class="big">'+['★','▲','●'].map(classSym).join(' → ')+'</div><p>ビンの個数に、それぞれ <b>1を足す</b>。</p></div>')}else{say('ドライバーが完成した！');modal('組み合わせ成功！',detail('🪛','これでネジを外せるようになった。'))}}
+ else{mixing=false;selected=null;say('その2つは組み合わせられないみたい。')}
+ }else{selected=selected===id?null:id;say(selected?(mixing?'次に組み合わせるもちものを選んでね。':objects[id].name+'を選んだよ。使いたい場所をタップ。'):'もちものの選択を解除したよ。')}
+ update()
 }
-function nextRoom(i){room=(i+3)%3;matching=false;update();say(['机やポスターをよく見てみよう。','棚にいろいろな物が並んでいるね。','出口のまわりに何かの装置があるよ。'][room])}
-function hints(){let arr;if(!s.safe)arr=!s.notes.poster?['研究室の壁をよく見てみよう。','ポスターに暗証番号の順番が書かれている。']:!s.notes.jars?['保管室の棚に並ぶビンが気になるね。','ビンの中にある3種類の形を数えてみて。']:['ポスターの順番にビンの中の形を数えよう。'+(stage().delta?'それぞれに1を足してね。':''),'金庫に '+expectedCode()+' を入力しよう。'];else if(!s.found.driver)arr=!s.found.handle?['研究室の机を調べたかな？','引き出しに持ち手が入っているよ。']:!s.found.bit?['保管室の赤い工具箱を調べよう。','工具箱から金属の棒を取り出そう。']:['2つの部品を使える形にしてみよう。','組み合わせを押して、持ち手と金属の棒を選ぼう。'];else if(!s.panel)arr=['出口の左にネジ止めされた板があるね。','ドライバーを選び、壁の金属板をタップしよう。'];else if(!s.powered)arr=!s.found.cell?['机の近くにまだ調べていないものがあるよ。','植木鉢のかげにエネルギーセルがあるよ。']:['板の中の穴に何かをはめられそう。','エネルギーセルを選んで、開いた板をタップしよう。'];else if(!s.card)arr=['読み取り機は電源が入ったね。','金庫のカードキーを選んで、出口右の読み取り機をタップしよう。'];else if(!isOpen())arr=['保管室の整備マニュアルをもう一度読んでみよう。','認証パネルに '+stage().seq.join(' → ')+' を入力しよう。'];else arr=['壁が動いたよ！','開いた扉をタップして脱出しよう。'];if(arr[0]!==lastHint){hintLevel=0;lastHint=arr[0]}else hintLevel++;s.hints++;modal('Stewartのヒント','<p>'+arr[Math.min(hintLevel,arr.length-1)]+'</p>'+button('もう少しヒント','moreHint','secondary'));update()}
-function win(){s.won=true;playing=false;elapsed=Math.floor((Date.now()-startTime)/1000);clearInterval(tick);$('timer').textContent=format(elapsed);saveBest();const best=getBest();modal(level===2?'全ステージ脱出成功！':'ステージクリア！','<div class="center"><img style="height:125px" src="'+ROBOT+'" alt="Stewart"><div class="reward">'+medal(s.hints)+'</div><h2>'+stage().name+'から脱出！</h2><p>タイム：<b>'+format(elapsed)+'</b>　ヒント：'+s.hints+'回</p><p class="mini">自己ベスト '+format(best.time)+' · 最高メダル '+medal(best.hints)+'</p><p>Stewart「ありがとう！ いっしょなら、どんな謎も解けるね。」</p></div>'+(level<2?button('次のステージへ','stage:'+(level+1)):'')+button('ステージ選択へ','menu','secondary')+button('もう一度あそぶ','stage:'+level,'secondary'),false);say('脱出成功！');update()}
-function start(i=level,resume=false){level=i;let saved=readStore('resume',null);if(resume&&saved&&saved.level===i&&!saved.s.won){s=saved.s;room=saved.room;elapsed=saved.elapsed||0}else{s=initial();room=0;elapsed=0}selected=null;matching=false;lastHint='';hintLevel=0;startTime=Date.now()-elapsed*1000;playing=true;clearInterval(tick);$('timer').textContent=format(elapsed);$('overlay').hidden=true;setStageVisuals();say(resume?'続きから探索しよう！':'出口が開かないよ。いっしょに調べよう！');update();tick=setInterval(()=>{elapsed=Math.floor((Date.now()-startTime)/1000);$('timer').textContent=format(elapsed);if(elapsed%5===0)persist()},1000)}
+function nextRoom(i){room=(i+rooms.length)%rooms.length;mixing=false;update();say(['引き出しや机の下もよく見てみよう。','棚にはいろんな手がかりがあるね。','実験の装置が並んでいるね。','出口の周りを調べよう。'][room])}
+function hints(){
+ let h;
+ if(!found('key'))h=['机の近くに調べていない物がある。','植木鉢のかげに鍵があるよ。'];
+ else if(!done('drawer'))h=['鍵穴がある物を探そう。','小さな鍵を選び、机の引き出しをタップ。'];
+ else if(!done('toolbox'))h=['保管室の本を読んでみよう。','角の少ない順、丸・三角・星で工具箱を開けよう。'];
+ else if(!done('driver'))h=['2つの工具の部品をつなげよう。','組み合わせボタンを押して持ち手と金属の棒を選ぼう。'];
+ else if(!done('vent'))h=['机の下にネジで止まった物があったね。','ドライバーを選んで研究室の通気口をタップ。'];
+ else if(!done('paper'))h=['2つの紙は同じ大きさだね。','組み合わせで紙の左側と右側をつなげよう。'];
+ else if(!done('safe'))h=['暗号の紙を選んで金庫に使い、図形の順番とビンの数を比べよう。','照合紙を選んで金庫をタップ。星4、三角2、丸6に1ずつ足して537を入力。'];
+ else if(!done('panel'))h=['出口のネジで止まった板を外そう。','ドライバーを選んで出口の左側の金属板をタップ。'];
+ else if(!done('powered'))h=['壁の板を開けたら何かの差し込み口が見つかった。','セルを選んで開いた金属板をタップ。'];
+ else if(!done('locker'))h=['電源が復旧したね。研究室のモニターをもう一度見てみよう。','数が毎回2倍だから、次は48。実験ロッカーに入力しよう。'];
+ else if(!done('projector'))h=['プリズムがはまりそうな機械を探そう。','プリズムを選んで実験室の投影装置をタップ。'];
+ else if(!done('writer'))h=['スクリーンに映った図形が認証の手がかり。','空カードをカード書き込み機に使い、左から三角・丸・星に合わせよう。'];
+ else if(!done('reader'))h=['完成したカードキーを使える場所は？','出口の右にある読み取り機にカードキーを使おう。'];
+ else if(!done('pin'))h=['最後の認証の3つの手がかりを、時計・ビン・工具箱から探そう。','時計は7時、最少のビンは2個、工具箱は5番。725を入力。'];
+ else h=['隠し扉が開いているよ！','扉をタップすれば脱出できる。'];
+ if(h[0]!==lastHint){lastHint=h[0];hintLevel=0}else hintLevel++;s.hints++;modal('Stewartのヒント','<p>'+h[Math.min(hintLevel,1)]+'</p>'+button('もう少しヒント','moreHint','secondary'));update()
+}
+function win(){elapsed=time();s.won=true;playing=false;clearInterval(tick);$('timer').textContent=format(elapsed);let old=read('best',null),best={time:old?Math.min(old.time,elapsed):elapsed,hints:old?Math.min(old.hints,s.hints):s.hints};write('best',best);write('resume',null);modal('脱出成功！','<div class="center"><img class="start-art" src="'+ROBOT+'" alt="Stewart"><div class="reward">'+badgeFor(s.hints)+'</div><h2>13の仕掛けを突破した！</h2><p>タイム：<b>'+format(elapsed)+'</b>　ヒント：'+s.hints+'回</p><p class="mini">自己ベスト '+format(best.time)+' ・ 最高メダル '+badgeFor(best.hints)+'</p><p>Stewart「最後まであきらめないでくれて、ありがとう！」</p></div>'+button('もう一度あそぶ','new')+button('メニューへ','menu','secondary'),false);say('脱出成功！');update()}
+function showMenu(){persist();elapsed=time();playing=false;clearInterval(tick);let saved=read('resume',null),best=read('best',null);modal('ロボット研究所からの脱出','<img class="start-art" src="'+ROBOT+'" alt="Stewart"><p>研究所に閉じ込められたStewart。4つの場所を探索して、つながった13の仕掛けを解き、隠し扉を開こう。</p><div class="start-row"><div class="main-stat"><b>4</b>探索場所</div><div class="main-stat"><b>13</b>仕掛け</div><div class="main-stat"><b>∞</b>時間制限なし</div></div>'+(best?'<p class="mini">最高メダル '+badgeFor(best.hints)+'　自己ベスト '+format(best.time)+'</p>':'')+(saved?button('続きからあそぶ','resume')+button('最初からやり直す','confirmNew','secondary'):button('探索をはじめる','new'))+'<p class="mini">データはこの端末に保存されるよ。</p>',false)}
+function start(resume=false){let saved=read('resume',null);if(resume&&saved&&saved.s&&!saved.s.won){s=saved.s;room=saved.room;elapsed=saved.elapsed||0}else{s=init();room=0;elapsed=0}selected=null;mixing=false;lastHint='';hintLevel=0;challenge=null;startTime=Date.now()-elapsed*1000;playing=true;clearInterval(tick);$('timer').textContent=format(elapsed);$('overlay').hidden=true;say(resume?'続きから探そう！':'電源が落ちて出口が開かない。手がかりを探そう！');update();tick=setInterval(()=>{$('timer').textContent=format(time());if(time()%5===0)persist()},1000)}
 document.querySelector('.scene').addEventListener('click',e=>{let b=e.target.closest('[data-action]');if(b)inspect(b.dataset.action)});
-$('prev').onclick=()=>nextRoom(room-1);$('next').onclick=()=>nextRoom(room+1);
-$('rooms').onclick=e=>{let b=e.target.closest('[data-room-index]');if(b)nextRoom(Number(b.dataset.roomIndex))};
+$('prev').onclick=()=>nextRoom(room-1);$('next').onclick=()=>nextRoom(room+1);$('rooms').onclick=e=>{let b=e.target.closest('[data-room-index]');if(b)nextRoom(Number(b.dataset.roomIndex))};
 $('items').onclick=e=>{let b=e.target.closest('[data-item]');if(b)selectItem(b.dataset.item)};
-$('combine').onclick=()=>{if(s.inv.length<2)return;matching=!matching;if(!matching)selected=null;say(matching?(selected?'つなげたいもう1つのもちものを選んでね。':'組み合わせたい2つのもちものを順番に選んでね。'):'組み合わせをやめたよ。');update()};
-$('notes').onclick=()=>modal('発見メモ',Object.keys(s.notes).length?'<ul class="note-list">'+Object.keys(s.notes).map(k=>'<li>'+stageNotes()[k]+'</li>').join('')+'</ul>':'<p>まだ何も記録していないよ。部屋を調べよう。</p>');$('menu').onclick=stageMenu;window.addEventListener('pagehide',persist);
-$('hint').onclick=hints;$('close').onclick=close;$('overlay').addEventListener('click',e=>{if(e.target===$('overlay'))close()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('overlay').hidden)close()});
-$('dialogBody').onclick=e=>{let b=e.target.closest('button');if(!b)return;
-if(b.dataset.key){let k=b.dataset.key;if(k==='消す')code=code.slice(0,-1);else if(k==='開く'){if(code===expectedCode()){s.safe=true;add('card');modal('金庫が開いた！','<div class="center reward">💳</div><p>カードキーを手に入れた！</p>');update();return}else{$('codeStatus').textContent=code.length!==3?'3桁の数字を入力してね。':'番号が違うみたい。もう一度！';code=''}}else if(code.length<3){code+=k;$('codeStatus').textContent=''}$('codeView').textContent=code.padEnd(3,'_').split('').join(' ');return}
-if(b.dataset.seq){seqInput.push(b.dataset.seq);$('seqOut').textContent=seqInput.join(' ');if(seqInput.length===stage().seq.length){if(seqInput.join('')===stage().seq.join('')){s.sequence=true;say('認証成功！ 隠し扉が開いたよ！');modal('認証成功','<div class="reward center">🔓</div><p>出口のロックが解除された！</p>');update()}else{$('seqStatus').textContent='順番が違うみたい。もう一度！';seqInput=[];$('seqOut').textContent='＿'.repeat(stage().seq.length)}}return}
-let a=b.dataset.modal;if(!a)return;if(a.startsWith('take:')){add(a.split(':')[1]);close()}else if(a.startsWith('stage:')){let i=Number(a.split(':')[1]);if(unlock(i)){const saved=readStore('resume',null);if(saved&&saved.level===i&&!saved.s.won){modal('ステージをはじめる','<p>このステージには途中の記録があるよ。</p>'+button('続きから','resume')+button('最初から','new:'+i,'secondary')+button('戻る','menu','secondary'),false)}else if(saved&&!saved.s.won){modal('別のステージを開始','<p>現在の途中記録は上書きされるよ。新しいステージをはじめる？</p>'+button('はじめる','new:'+i)+button('戻る','menu','secondary'),false)}else start(i)}}else if(a.startsWith('new:'))start(Number(a.split(':')[1]));else if(a==='resume'){let saved=readStore('resume',null);if(saved)start(saved.level,true);else stageMenu()}else if(a==='menu')stageMenu();else if(a==='clearSeq'){seqInput=[];$('seqOut').textContent='＿'.repeat(stage().seq.length);$('seqStatus').textContent=''}else if(a==='moreHint')hints();
+$('combine').onclick=()=>{if(s.inv.length<2)return;mixing=!mixing;if(!mixing)selected=null;say(mixing?(selected?'もう1つのもちものを選んでね。':'2つのもちものを順番に選んでね。'):'組み合わせを解除したよ。');update()};
+$('notes').onclick=()=>modal('発見メモ',Object.keys(s.notes).length?'<ul class="note-list">'+Object.keys(s.notes).map(k=>'<li>'+noteLabels[k]+'</li>').join('')+'</ul>':'<p>まだ何もない。部屋を調べよう。</p>');
+$('hint').onclick=hints;$('menu').onclick=showMenu;$('close').onclick=close;$('overlay').addEventListener('click',e=>{if(e.target===$('overlay'))close()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('overlay').hidden)close()});window.addEventListener('pagehide',persist);
+$('dialogBody').onclick=e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.key){keypad(b.dataset.key);return}if(b.dataset.rune){runeInput(b.dataset.rune);return}if(b.dataset.dial!==undefined){let i=Number(b.dataset.dial);dials[i]=(dials[i]+1)%3;$('dials').innerHTML=drawDials();$('dialStatus').textContent='';return}let a=b.dataset.modal;if(!a)return;
+ if(a.startsWith('take:')){let id=a.split(':')[1];get(id);say(objects[id].name+'を手に入れた！');close();update()}
+ else if(a==='clearRunes'){runes=[];$('runeView').innerHTML='<span>＿</span><span>＿</span><span>＿</span>';$('runeStatus').textContent=''}
+ else if(a==='writeCard')cardWrite();else if(a==='moreHint')hints();else if(a==='resume')start(true);else if(a==='new')start(false);else if(a==='menu')showMenu();else if(a==='confirmNew')modal('最初からやり直す？','<p>現在の途中記録を消して、最初から遊ぶよ。クリア記録とメダルは残るよ。</p>'+button('最初から','new')+button('戻る','menu','secondary'),false)
 };
-s=initial();setStageVisuals();update();stageMenu();
+update();showMenu();
 </script></body></html>
