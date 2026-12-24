@@ -61,6 +61,9 @@ footer{border-top:1px solid var(--line);text-align:center;color:var(--muted);fon
 .trace .art{background:#e9e6df;color:#333b35}.trace .play{color:#555b50}.trace-art{display:grid;grid-template-columns:repeat(4,19px);grid-template-rows:repeat(3,19px);gap:3px;transform:rotate(-8deg)}.trace-art i{background:#333b35;border-radius:2px}.trace-art i:nth-child(1){grid-area:1/3}.trace-art i:nth-child(2){grid-area:1/4}.trace-art i:nth-child(3){grid-area:2/3}.trace-art i:nth-child(4){grid-area:3/3}.trace-art i:nth-child(5){grid-area:3/2}.trace-art i:nth-child(6){grid-area:3/1}
 .news-strip{display:flex;align-items:center;gap:12px;background:#fff8e8;border:1px solid #e8dfc9;border-radius:14px;padding:6px 12px;margin:0 0 20px;min-height:48px;font-size:14px;font-weight:700}.news-label{background:var(--coral);color:white;border-radius:20px;padding:3px 12px;font-family:Georgia,serif;flex-shrink:0}.news-window{overflow:hidden;flex:1;min-width:0}.news-track{display:flex;width:max-content;animation:news-scroll 32s linear infinite}.news-group{display:flex;align-items:center;gap:24px;padding-right:24px;white-space:nowrap}.news-group a:hover{text-decoration:underline}.news-strip:hover .news-track,.news-strip:focus-within .news-track,.news-strip.paused .news-track{animation-play-state:paused}.news-toggle{border:0;background:#e8dfc9;color:var(--ink);border-radius:50%;width:36px;height:36px;flex-shrink:0;cursor:pointer}@keyframes news-scroll{to{transform:translateX(-50%)}}@media(prefers-reduced-motion:reduce){.news-track{animation:none}.news-window{overflow-x:auto}.news-group[aria-hidden]{display:none}.news-toggle{display:none}}
 </style>
+<style>
+.play-count{display:inline-flex;align-items:center;gap:5px;margin-left:auto;margin-right:12px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}.play-count .heart{color:var(--coral);font-size:18px;line-height:1}
+</style>
 </head>
 <body>
 <header><div class="shell"><a class="wordmark" href="./" aria-label="PhilotÖts トップ">Philot<span class="accent">Ö</span>ts</a><a class="nav-link" href="#games">ゲームをえらぶ →</a></div></header>
@@ -96,6 +99,16 @@ footer{border-top:1px solid var(--line);text-align:center;color:var(--muted);fon
 (function(){var age=document.getElementById('age'),subject=document.getElementById('subject'),tiles=document.querySelectorAll('.tile'),empty=document.getElementById('empty'),result=document.getElementById('result');
 function filter(){var count=0;for(var i=0;i<tiles.length;i++){var tile=tiles[i];var matches=(age.value==='all'||tile.getAttribute('data-age').split(' ').indexOf(age.value)!==-1)&&(subject.value==='all'||tile.getAttribute('data-subject').split(' ').indexOf(subject.value)!==-1);tile.hidden=!matches;if(matches)count++;}empty.hidden=count!==0;result.textContent=count+'件のゲーム';}
 age.addEventListener('change',filter);subject.addEventListener('change',filter);document.getElementById('reset').addEventListener('click',function(){age.value='all';subject.value='all';filter();age.focus();});filter();})();
+</script>
+<script>
+(function(){
+var prefix='philotots.playCount.v1:', memory=Object.create(null);
+function key(link){return prefix+new URL(link.href,location.href).pathname.replace(/\/index\.html$/,'/').replace(/\/$/,'');}
+function read(k){try{var n=localStorage.getItem(k);if(n!==null)return Math.max(0,parseInt(n,10)||0);}catch(e){}return memory[k]||0;}
+function refresh(){document.querySelectorAll('.tile[href]').forEach(function(tile){var play=tile.querySelector('.play');if(!play)return;var badge=play.querySelector('.play-count');if(!badge){badge=document.createElement('span');badge.className='play-count';badge.innerHTML='<span class="heart" aria-hidden="true">♥</span><span class="count"></span>';play.insertBefore(badge,play.querySelector('.arrow'));}var n=read(key(tile));badge.querySelector('.count').textContent=n.toLocaleString('ja-JP');badge.setAttribute('aria-label','この端末で遊んだ回数 '+n+'回');});}
+function record(event){if(event.defaultPrevented|| (event.type==='auxclick'&&event.button!==1))return;var link=event.target.closest('a.tile[href], .news-group a[href]');if(!link)return;var k=key(link),n=read(k)+1;memory[k]=n;try{localStorage.setItem(k,String(n));}catch(e){}refresh();}
+document.addEventListener('click',record);document.addEventListener('auxclick',record);window.addEventListener('pageshow',refresh);window.addEventListener('storage',refresh);refresh();
+})();
 </script>
 </body>
 </html>
