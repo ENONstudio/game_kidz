@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#121c2c">
+<title>妖怪バーコード召喚録</title>
+<meta name="description" content="バーコードを読み込んで、30種類の妖怪を召喚しよう。">
+<link rel="stylesheet" href="style.css">
+<link rel="preload" as="image" href="assets/atlas0.webp">
+<link rel="preload" as="image" href="assets/atlas1.webp">
+<link rel="preload" as="image" href="assets/atlas2.webp">
+</head>
+<body>
+<div class="app">
+<header class="masthead"><div class="brand"><span class="seal" aria-hidden="true">妖</span><div><span class="brand-en">PHILOTÖTS · YŌKAI</span><h1>妖怪召喚録</h1></div></div><button class="icon-button" id="infoButton" aria-label="遊び方">?</button></header>
+<nav class="tabs" aria-label="ゲーム画面"><button data-tab="summon" aria-selected="true"><span>◈</span> 召喚</button><button data-tab="collection" aria-selected="false"><span>▤</span> 図鑑</button><button data-tab="history" aria-selected="false"><span>◷</span> 記録</button></nav>
+<main>
+<section id="summon" class="page active">
+<div class="progress-panel"><div><span class="eyebrow">妖怪図鑑</span><div class="progress-number"><b id="seenCount">0</b><span> / 30 種</span></div></div><div class="progress-right"><div class="meter"><i id="progressBar"></i></div><p id="progressMessage">まだ見ぬ妖怪を探しにいこう</p></div></div>
+<div class="summon-panel">
+  <div class="panel-title"><span class="small-seal">召</span><h2>バーコードで召喚</h2><span class="status-chip" id="scannerStatus">待機中</span></div>
+  <div class="camera-frame" id="cameraFrame">
+    <div class="scanner-idle" id="scannerIdle">
+      <div class="magic-circle"><div class="magic-inner"><span class="barcode-symbol"></span></div><span class="orbit-star s1">✦</span><span class="orbit-star s2">✧</span><span class="orbit-star s3">✦</span></div>
+      <p>身近なバーコードに<br>妖怪がひそんでいる！</p>
+    </div>
+    <video id="video" playsinline muted autoplay hidden></video>
+    <div class="scan-guide" id="scanGuide" hidden><div class="guideline"></div><div class="scan-window"></div><span>バーコードを枠の中央に合わせてね</span></div>
+    <div class="camera-shade"></div>
+  </div>
+  <div class="scanner-actions"><button class="primary" id="startCamera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h4l2-2h4l2 2h4v14H4z"/><circle cx="12" cy="13" r="4"/></svg> カメラを起動</button><button class="secondary" id="stopCamera" hidden>カメラを停止</button></div>
+  <div class="secondary-actions"><button id="photoButton">写真から読み込む</button><span></span><button id="manualToggle">番号を入力</button></div>
+  <input type="file" accept="image/*" id="photoInput" hidden>
+  <div id="manualPanel" class="manual-panel" hidden><label for="codeInput">バーコードの番号</label><div class="input-row"><input id="codeInput" type="text" inputmode="numeric" autocomplete="off" placeholder="例：4901234567894" maxlength="80"><button class="secondary filled" id="manualSummon">召喚</button></div></div>
+  <p id="cameraMessage" class="message" role="status"></p>
+</div>
+<div class="collection-teaser"><div class="section-head"><h2>最近の召喚</h2><button class="text-button" data-goto="collection">図鑑を見る</button></div><div id="recentCards" class="recent-grid"></div></div>
+<div class="rarity-info"><span>出現率</span><span class="rarity-label n">N 50%</span><span class="rarity-label r">R 30%</span><span class="rarity-label sr">SR 15%</span><span class="rarity-label ur">UR 5%</span></div>
+</section>
+<section id="collection" class="page">
+<div class="page-title"><div><span class="eyebrow">COLLECTION</span><h2>妖怪図鑑</h2></div><div class="collection-count"><b id="collectionCount">0</b><span> / 30</span></div></div>
+<div class="filters" id="filters"><button data-filter="all" class="selected">すべて</button><button data-filter="N">N</button><button data-filter="R">R</button><button data-filter="SR">SR</button><button data-filter="UR">UR</button></div>
+<div class="dex-meta"><span id="dexLabel">発見した妖怪が図鑑に登録されます</span><label class="toggle"><input type="checkbox" id="previewToggle"><span>全キャラ公開</span></label></div>
+<div class="dex-grid" id="dexGrid"></div>
+</section>
+<section id="history" class="page">
+<div class="page-title"><div><span class="eyebrow">RECORDS</span><h2>召喚の記録</h2></div><span class="history-count" id="historyCount">0 件</span></div>
+<div class="history-note">バーコードごとに決まった妖怪が現れます。別のバーコードも探してみよう。</div>
+<div id="historyList" class="history-list"></div>
+</section>
+</main>
+<footer>妖怪召喚録 <span>・</span> <a href="../../" style="color:inherit">PhilotÖtsへ戻る</a></footer>
+</div>
+<dialog id="resultDialog" class="dialog"><div id="resultContent"></div><button class="primary result-close" id="resultClose">とじる</button></dialog>
+<dialog id="infoDialog" class="dialog info-dialog"><div class="dialog-top"><h2>遊び方</h2><button class="icon-button" id="infoClose" aria-label="閉じる">×</button></div><ol><li>商品のバーコードをカメラで読み込もう。</li><li>バーコードごとに決まった妖怪が召喚されるよ。</li><li>同じ妖怪でも、違うバーコードを探して図鑑を完成させよう。</li></ol><p>30種類すべて集めたらコンプリート！</p><p class="muted">カメラの画像は読み取りにのみ使用し、外部へ送信しません。図鑑と記録はこのブラウザに保存されます。カメラが使えない場合はバーコード番号を入力できます。</p></dialog>
+<canvas id="decodeCanvas" hidden></canvas>
+<script src="game.js"></script>
+</body></html>
