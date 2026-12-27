@@ -53,6 +53,7 @@ header{display:flex;align-items:flex-start;justify-content:space-between;gap:12p
 <h3>4. 勝ち・負け・引き分け</h3><ul><li>相手の帥を取るか、相手が動けなくなれば勝ちです。</li><li>自分の帥が狙われていても、必ず逃げる必要はありません。自分でよく考えましょう。</li><li>120手まで勝負が決まらなければ引き分けです。</li></ul><p class="rule-note">これはPhilotÖtsオリジナルのルールです。</p><div class="close-sticky"><button id="closeRules">ゲームに戻る</button></div></section></div>
 <div class="overlay" id="end" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="endTitle"><h2 id="endTitle"></h2><p id="endDesc"></p><button id="again">もう一度遊ぶ</button><button id="review" style="background:#e6e6da;color:#263d3b">盤面を見る</button></section></div>
 <script>
+(function(){
 'use strict';
 const N=7, P={C:{name:'帥',symbol:'帥',value:10000},R:{name:'兵',symbol:'兵',value:3},W:{name:'弓',symbol:'弓',value:3},H:{name:'馬',symbol:'馬',value:4}};
 const ORTH=[[1,0],[-1,0],[0,1],[0,-1]], DIAG=[[1,1],[1,-1],[-1,1],[-1,-1]], ALL=ORTH.concat(DIAG);
@@ -92,6 +93,7 @@ function closeRules(){$('rules').hidden=true;$('help').focus();}
 $('help').onclick=openRules;$('quickHelp').onclick=openRules;$('closeRules').onclick=closeRules;$('closeTop').onclick=closeRules;
 document.querySelectorAll('[data-level]').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('[data-level]').forEach(other=>other.setAttribute('aria-pressed',String(other===btn)));document.querySelectorAll('[data-diagram]').forEach(diagram=>diagram.hidden=diagram.dataset.diagram!==btn.dataset.level);});
 $('again').onclick=start;$('review').onclick=()=>{$('end').hidden=true;};document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('rules').hidden=true;$('end').hidden=true;}});start();
+})();
 </script>
 </body>
 </html>
