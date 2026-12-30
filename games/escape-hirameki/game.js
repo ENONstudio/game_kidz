@@ -7,16 +7,33 @@ const items=[
  {id:'crystal',icon:'◆',name:'青い結晶',desc:'本棚の隠し箱から出てきた青い結晶。扉の機械に取り付けられそう。',used:'doorCrystal'}
 ];
 const puzzles=['plant','drawer','box','window','clock','books','door'];
-const locations=[
- {id:'clock',name:'壁の時計',rect:[9,10,17,30]},
- {id:'box',name:'机の小箱',rect:[10,48,12,13]},
- {id:'drawer',name:'机の引き出し',rect:[18,61,11,22]},
- {id:'door',name:'出口の扉',rect:[30,9,26,69]},
- {id:'picture',name:'壁の絵',rect:[57.5,19,10,18]},
- {id:'window',name:'窓',rect:[68,5,31,39]},
- {id:'books',name:'本棚',rect:[64,54,34,27]},
- {id:'plant',name:'植木鉢',rect:[82.5,36,15.5,18]}
+const directions=[
+ {key:'north',name:'北',caption:'出口の壁',image:'north.webp',ratio:16/9},
+ {key:'east',name:'東',caption:'窓辺',image:'east.webp',ratio:16/9},
+ {key:'south',name:'南',caption:'発明家の机',image:'south.webp',ratio:16/9},
+ {key:'west',name:'西',caption:'本棚と時計',image:'west.webp',ratio:16/9}
 ];
+const locations=[
+ {id:'door',name:'出口の扉',direction:0,rect:[37,8,26,73],art:3,detail:[34,29,44,62]},
+ {id:'picture',name:'壁の絵',direction:0,rect:[70,19,13,27],art:4,detail:[22,5,56,90]},
+ {id:'window',name:'窓',direction:1,rect:[43,7,44,53],art:5,detail:[8,4,84,92]},
+ {id:'plant',name:'植木鉢',direction:1,rect:[5,30,22,43],art:7,detail:[13,5,74,90]},
+ {id:'box',name:'机の小箱',direction:2,rect:[27,39,19,16],art:1,detail:[14,15,72,74]},
+ {id:'drawer',name:'机の引き出し',direction:2,rect:[54.5,57,16.5,29],art:2,detail:[20,5,60,90]},
+ {id:'clock',name:'壁の時計',direction:3,rect:[13,9,24,49],art:0,detail:[21,2,58,96]},
+ {id:'books',name:'本棚',direction:3,rect:[45,37,46,51],art:6,detail:[8,4,84,91]}
+];
+// Crop the atlas cells at their actual boundaries, without stretching.
+const atlasRows=[[2,314],[320,340],[664,358]];
+const artRatio=n=>508/atlasRows[Math.floor(n/3)][1];
+const artPos=n=>{let row=Math.floor(n/3),col=n%3,[y,h]=atlasRows[row],x=col*512+2,w=508;return '--pos-x:'+(x/(1536-w)*100)+'%;--pos-y:'+(y/(1024-h)*100)+'%;--sprite-w:'+(1536/w*100)+'%;--sprite-h:'+(1024/h*100)+'%;--art-ratio:'+(w/h)};
+
+const itemPos=n=>'--pos-x:'+((n%2)*100)+'%;--pos-y:'+(Math.floor(n/2)*100)+'%';
+const itemPicture=(itemId,cls='item-large')=>{let n=items.findIndex(i=>i.id===itemId);return '<span class="'+cls+'" style="'+itemPos(n)+'" role="img" aria-label="'+items[n].name+'"></span>'};
+const detailPicture=(id,cls='detail-art')=>{let l=locations.find(x=>x.id===id);return l?'<span class="'+cls+'" style="'+artPos(l.art)+'" role="img" aria-label="'+l.name+'"></span>':''};
+let closeup=null;
+let sceneRatio=16/9;
+let sceneImgName=null;
 const notes={
  picture:{title:'絵の裏の模様',text:'星：4つの点　月：2つの点　太陽：7つの点'},
  drawer:{title:'引き出しのメモ',text:'小箱は「星 → 月 → 太陽」の順。\n出口の暗号は「時計の短い針 → 青い本の数字 → 星の点の数」。'},
@@ -24,13 +41,14 @@ const notes={
  clock:{title:'壁の時計',text:'正しい時刻は8:00。歯車を発見。'},
  books:{title:'本棚の秘密',text:'青い本の数字は9。背の低い本から順に触ると、青い結晶が現れた。'}
 };
-const initial=()=>({solved:{},found:{},clues:{},doorGear:false,doorCrystal:false,hints:0,elapsed:0,completed:false,bookOrder:[],digits:{box:[0,0,0],door:[0,0,0]},clock:{hour:10,minute:10}});
+const initial=()=>({solved:{},found:{},clues:{},doorGear:false,doorCrystal:false,hints:0,elapsed:0,completed:false,bookOrder:[],digits:{box:[0,0,0],door:[0,0,0]},clock:{hour:10,minute:10},roomIndex:0});
 let state=initial();
 try{const parsed=JSON.parse(localStorage.getItem(KEY));if(parsed&&parsed.solved&&parsed.found&&parsed.clues&&parsed.digits&&parsed.clock) state={...initial(),...parsed};}catch{}
+state.roomIndex=Number.isInteger(state.roomIndex)?((state.roomIndex%4)+4)%4:0;
 let active=null,lastFocus=null,toastTimer=null,clockLast=Date.now(),hintLevel=0,hintTarget=null;
 const $=id=>document.getElementById(id);
 const orientation=window.matchMedia('(orientation: portrait)');
-function updateOrientation(){const portrait=orientation.matches;for(const el of [$('app'),$('overlay')]){el.inert=portrait;if(portrait)el.setAttribute('aria-hidden','true');else el.removeAttribute('aria-hidden');} $('rotateScreen').setAttribute('aria-hidden',String(!portrait));if(portrait && document.activeElement instanceof HTMLElement)document.activeElement.blur();clockLast=Date.now();save();}
+function updateOrientation(){const portrait=orientation.matches;for(const el of [$('app'),$('overlay')]){el.inert=portrait;if(portrait)el.setAttribute('aria-hidden','true');else el.removeAttribute('aria-hidden');} $('rotateScreen').setAttribute('aria-hidden',String(!portrait));if(portrait && document.activeElement instanceof HTMLElement)document.activeElement.blur();clockLast=Date.now();save();if(!portrait)requestAnimationFrame(fitScene);}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}};
 const timeFormat=seconds=>{let t=Math.floor(seconds);return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
 function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2600)}
@@ -41,17 +59,56 @@ function updateHUD(){
  const n=puzzles.filter(p=>state.solved[p]).length;
  $('progressText').textContent=n+' / 7';
  $('progressTrack').innerHTML=puzzles.map(p=>'<i class="'+(state.solved[p]?'done':'')+'"></i>').join('');
- $('inventory').innerHTML=items.map((it,i)=>state.found[it.id]?'<button class="slot '+((state.solved[it.used]||state[it.used])?'used':'')+'" data-item="'+it.id+'" aria-label="'+it.name+'"><span class="slot-icon">'+it.icon+'</span><span class="slot-name">'+it.name+'</span></button>':'<div class="slot empty" aria-label="まだ見つけていない道具"><span class="slot-icon">·</span><span class="slot-name">—</span></div>').join('');
+ $('inventory').innerHTML=items.map((it,i)=>state.found[it.id]?'<button class="slot '+((state.solved[it.used]||state[it.used])?'used':'')+'" data-item="'+it.id+'" aria-label="'+it.name+'">'+itemPicture(it.id,'item-image')+'<span class="slot-name">'+it.name+'</span></button>':'<div class="slot empty" aria-label="まだ見つけていない道具"><span class="slot-icon">·</span><span class="slot-name">—</span></div>').join('');
  $('inventory').querySelectorAll('button').forEach(b=>b.onclick=()=>open('item:'+b.dataset.item));
  $('timer').textContent=timeFormat(state.elapsed);
  document.querySelectorAll('.hotspot').forEach(b=>b.classList.toggle('solved',!!state.solved[b.dataset.id]));
- $('bottomHint').textContent=state.completed?'脱出成功！ おめでとう。':'気になるところをタップして調べよう';
+ $('bottomHint').textContent=state.completed?'脱出成功！ おめでとう。':closeup?'気になる部分をもう一度タップして調べよう':'左右の矢印で移動、気になる場所をタップ';
 }
-function buildHotspots(){ $('hotspots').innerHTML=locations.map(l=>'<button class="hotspot" data-id="'+l.id+'" style="left:'+l.rect[0]+'%;top:'+l.rect[1]+'%;width:'+l.rect[2]+'%;height:'+l.rect[3]+'%" aria-label="'+l.name+'を調べる"><span class="hotspot-name">'+l.name+'</span></button>').join(''); document.querySelectorAll('.hotspot').forEach(b=>b.onclick=()=>open(b.dataset.id));}
-function setModal(kicker,title,html){$('modalKicker').textContent=kicker;$('modalTitle').textContent=title;$('modalBody').innerHTML=html;$('modalBody').scrollTop=0;message('');bindActions();}
+function fitScene(){
+ const stage=$('stage'),room=$('room');
+ const w=stage.clientWidth,h=stage.clientHeight;
+ if(w<1||h<1)return;
+ const actualWidth=Math.min(w,h*sceneRatio),actualHeight=actualWidth/sceneRatio;
+ room.style.width=actualWidth+'px';room.style.height=actualHeight+'px';
+}
+function buildHotspots(){
+ const visible=closeup?[closeup]:locations.filter(l=>l.direction===state.roomIndex);
+ $('hotspots').innerHTML=visible.map(l=>{
+ const r=closeup?l.detail:l.rect;
+ return '<button class="hotspot" data-id="'+l.id+'" style="left:'+r[0]+'%;top:'+r[1]+'%;width:'+r[2]+'%;height:'+r[3]+'%" aria-label="'+l.name+(closeup?'の詳しい仕掛けを調べる':'を近くで見る')+'"><span class="hotspot-name">'+l.name+'</span></button>'
+ }).join('');
+ document.querySelectorAll('.hotspot').forEach(b=>b.onclick=()=>{if(closeup)open(b.dataset.id);else inspect(b.dataset.id)});
+}
+function renderScene(){
+ const d=directions[state.roomIndex],room=$('room');
+ room.classList.toggle('is-closeup',!!closeup);
+ $('turnLeft').hidden=!!closeup;$('turnRight').hidden=!!closeup;$('backRoom').hidden=!closeup;
+ $('directionLabel').textContent=closeup?closeup.name+'・拡大':d.name+'　'+d.caption;
+ $('compassText').textContent=d.name;$('needle').style.transform='rotate('+(state.roomIndex*90)+'deg)';
+ $('ambience').style.backgroundImage='linear-gradient(#13282074,#132820a0),url('+d.image+')';
+ if(closeup){
+  $('roomImage').hidden=true;$('closeupImage').hidden=false;
+  $('closeupImage').style.cssText=artPos(closeup.art);sceneRatio=artRatio(closeup.art);
+ }else{
+  $('closeupImage').hidden=true;$('roomImage').hidden=false;
+  sceneRatio=d.ratio;
+  if(sceneImgName!==d.image){sceneImgName=d.image;$('roomImage').classList.remove('loaded');$('roomImage').src=d.image;$('roomImage').alt='発明家の部屋、'+d.name+'側・'+d.caption;}
+  if($('roomImage').complete&&$('roomImage').naturalWidth){sceneRatio=$('roomImage').naturalWidth/$('roomImage').naturalHeight;$('roomImage').classList.add('loaded');}
+ }
+ fitScene();buildHotspots();updateHUD();
+}
+function inspect(id){
+ closeup=locations.find(l=>l.id===id)||null;
+ if(closeup)renderScene();
+}
+function backRoom(){closeup=null;renderScene();}
+function turnRoom(step){if(closeup||!$('overlay').hidden)return;state.roomIndex=(state.roomIndex+step+4)%4;save();renderScene();}
+
+function setModal(kicker,title,html){$('modalKicker').textContent=kicker;$('modalTitle').textContent=title;$('modalBody').innerHTML=(['box','drawer','window','clock','books','door','picture'].includes(active)?detailPicture(active,'puzzle-art compact'):'')+html;$('modalBody').scrollTop=0;message('');bindActions();}
 function action(label,id,kind=''){return '<button class="action '+kind+'" data-action="'+id+'">'+label+'</button>'}
 function flag(text){return '<div class="item-flag">✓ '+text+'</div>'}
-function object(icon){return '<div class="object-card"><span class="object-symbol">'+icon+'</span></div>'}
+function object(icon){const it=items.find(x=>x.icon===icon);if(it)return '<div class="object-card item-card">'+itemPicture(it.id)+'</div>';const id=icon==='🪴'?'plant':icon==='🗝️'?'drawer':null;if(id)return '<div class="object-card item-card">'+detailPicture(id)+'</div>';return '<div class="object-card"><span class="object-symbol">'+icon+'</span></div>'}
 function open(id){
  if($('overlay').hidden)lastFocus=document.activeElement;
  active=id;$('overlay').hidden=false;render();
@@ -62,12 +119,12 @@ function digitsUI(key){return '<div class="code-entry" aria-label="3桁の暗号
 function dots(n){return '<div class="dots">'+Array.from({length:n},()=>'<i></i>').join('')+'</div>'}
 function showNotes(){let found=Object.keys(notes).filter(k=>state.clues[k]);return found.length?'<div class="note-list">'+found.map(k=>'<div class="memo"><div class="note-title">'+notes[k].title+'</div>'+notes[k].text+'</div>').join('')+'</div>':'<p class="empty-notes">まだ手がかりがありません。部屋の気になるところを調べよう。</p>';}
 const hints=[
- ['plant','鉢のまわりをよく観察しよう。','植木鉢を動かしてみよう。'],
- ['drawer','机の引き出しには鍵穴がある。','植木鉢の下にある小さな鍵で、引き出しを開けよう。'],
- ['box','絵の裏と、引き出しのメモを組み合わせよう。','星・月・太陽の順に、各模様の点の数を入力する。'],
- ['window','普通に読めない文字には、便利な道具がある。','小箱から手に入れた手鏡を窓に使おう。'],
- ['clock','窓に見つけた文字は、何を表している？','窓を手鏡で読んで、時計の短い針と長い針を合わせよう。'],
- ['books','本の数字だけでなく、背にも注目してみよう。','背が低い順に本をタップしよう。'],
+ ['plant','東の窓辺にある鉢のまわりをよく観察しよう。','植木鉢を動かしてみよう。'],
+ ['drawer','南の机の引き出しには鍵穴がある。','植木鉢の下にある小さな鍵で、引き出しを開けよう。'],
+ ['box','北の絵の裏と、南の引き出しのメモを組み合わせよう。','星・月・太陽の順に、各模様の点の数を入力する。'],
+ ['window','東の窓ガラスにある、普通に読めない文字に注目。','小箱から手に入れた手鏡を窓に使おう。'],
+ ['clock','東の窓に見つけた文字は、西の時計に関係がありそう。','窓を手鏡で読んで、時計の短い針と長い針を合わせよう。'],
+ ['books','西の本棚の本は、数字だけでなく背にも注目してみよう。','背が低い順に本をタップしよう。'],
  ['door','扉の装置には2つの部品が必要。引き出しのメモももう一度見よう。','歯車と結晶を装着し、時計の短い針・青い本の数字・星の点の数を入力しよう。']
 ];
 function render(){
@@ -78,7 +135,7 @@ function render(){
  }
  switch(active){
  case 'plant':
-  setModal('探索','植木鉢',object('🪴')+(s.plant?flag('植木鉢の下に鍵があった。')+'<p>もう何もないようだ。</p>':'<p>大きな葉の植木鉢。持ち上げると何か見つかるかもしれない。</p>'+action('植木鉢を持ち上げる','plant')));break;
+  setModal('探索','植木鉢',object('🪴')+(s.plant?flag('植木鉢の下に鍵があった。')+object('🔑')+'<p>もう何もないようだ。</p>':'<p>大きな葉の植木鉢。持ち上げると何か見つかるかもしれない。</p>'+action('植木鉢を持ち上げる','plant')));break;
  case 'drawer':
   setModal('探索','机の引き出し',s.drawer?flag('引き出しを開けた')+'<div class="memo"><strong>発明家のメモ</strong>小箱は 星 → 月 → 太陽 の順。\n出口の暗号は、\n時計の短い針 → 青い本の数字 → 星の点の数。</div>':object('🗝️')+'<p>引き出しには鍵がかかっている。</p>'+(state.found.key?action('小さな鍵を使う','drawer'):'<div class="memo">鍵穴がある。部屋のどこかに鍵がありそうだ。</div>'));break;
  case 'picture':
@@ -110,7 +167,7 @@ function render(){
   if(hintTarget!==h[0]){hintTarget=h[0];hintLevel=0;}
   setModal('ひらめきのサポート','次の手がかり', '<p>'+h[1]+'</p>'+(hintLevel>0?'<div class="memo">'+h[2]+'</div>':action('もう少しヒントを見る','moreHint','secondary'))+'<p style="font-size:12px;color:#78877d;margin-top:12px">使ったヒント：'+state.hints+'回</p>');break;}
  case 'menu':
-  setModal('ゲームメニュー','遊び方と設定','<p>部屋の気になる場所をタップ。道具を見つけ、暗号や仕掛けを解いて出口を開けよう。時間制限はありません。</p><p>進み具合はこの端末に自動保存されます。</p>'+action('探索のガイドを表示','guide','secondary')+action('最初からやり直す','reset','secondary'));break;
+  setModal('ゲームメニュー','遊び方と設定','<p>左右の矢印を押すと、部屋の4方向を見回せます。気になる場所をタップすると拡大し、もう一度タップすると詳しく調べられます。道具や暗号を使って出口を開けよう。</p><p>進み具合はこの端末に自動保存されます。</p>'+action('探索のガイドを表示','guide','secondary')+action('最初からやり直す','reset','secondary'));break;
  case 'reset':
   setModal('確認','最初からやり直す？','<p>現在の道具や記録は消去されます。</p>'+action('やり直す','confirmReset','gold')+action('キャンセル','cancelReset','secondary'));break;
  case 'finish':
@@ -142,13 +199,13 @@ function doAction(a){
  case 'guide':close();document.querySelectorAll('.hotspot').forEach(b=>{b.classList.add('guide');b.style.borderColor='#ffdf8c';b.style.background='#fbe4a71a';});toast('光っているところをタップ！');setTimeout(()=>document.querySelectorAll('.hotspot').forEach(b=>{b.style.borderColor='';b.style.background='';b.classList.remove('guide')}),4000);break;
  case 'reset':open('reset');break;
  case 'cancelReset':open('menu');break;
- case 'confirmReset':state=initial();clockLast=Date.now();hintLevel=0;hintTarget=null;save();updateHUD();close();toast('新しい探索を始めよう。');break;
+ case 'confirmReset':state=initial();closeup=null;clockLast=Date.now();hintLevel=0;hintTarget=null;save();close();renderScene();toast('新しい探索を始めよう。');break;
  case 'close':close();break;
  }
 }
 $('closeBtn').onclick=close;
 $('overlay').addEventListener('click',e=>{if(e.target===$('overlay'))close()});
-document.addEventListener('keydown',e=>{if(orientation.matches)return;if(e.key==='Escape'&&!$('overlay').hidden)close();if(e.key==='Tab'&&!$('overlay').hidden){let xs=$('overlay').querySelectorAll('button:not(:disabled),select,input,[tabindex="0"]');let first=xs[0],last=xs[xs.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});
+document.addEventListener('keydown',e=>{if(orientation.matches)return;if(e.key==='Escape'){if(!$('overlay').hidden)close();else if(closeup)backRoom();}if($('overlay').hidden&&!closeup){if(e.key==='ArrowLeft')turnRoom(-1);if(e.key==='ArrowRight')turnRoom(1);}if(e.key==='Tab'&&!$('overlay').hidden){let xs=$('overlay').querySelectorAll('button:not(:disabled),select,input,[tabindex="0"]');let first=xs[0],last=xs[xs.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});
 $('notesBtn').onclick=()=>open('notes');
 $('hintBtn').onclick=()=>{const h=hints.find(x=>!state.solved[x[0]]);if(h&&hintTarget!==h[0]){state.hints++;save();}open('hint')};
 $('menuBtn').onclick=()=>open('menu');
@@ -156,8 +213,16 @@ $('fullscreenBtn').onclick=async()=>{
  try{if(document.fullscreenElement){await document.exitFullscreen();return}if(document.documentElement.requestFullscreen){await document.documentElement.requestFullscreen();return}}catch{}
  toast('横向きで画面いっぱいに表示します。ブラウザのバーを隠すには、ホーム画面に追加して開く方法もあります。');
 };
-const img=$('roomImage');function imageReady(){if(img.naturalWidth)img.classList.add('loaded');}img.addEventListener('load',imageReady);if(img.complete)imageReady();
-buildHotspots();updateHUD();updateOrientation();
+const img=$('roomImage');
+function imageReady(){if(img.naturalWidth){img.classList.add('loaded');if(!closeup){sceneRatio=img.naturalWidth/img.naturalHeight;directions[state.roomIndex].ratio=sceneRatio;fitScene()}}}
+img.addEventListener('load',imageReady);
+$('turnLeft').onclick=()=>turnRoom(-1);$('turnRight').onclick=()=>turnRoom(1);$('backRoom').onclick=backRoom;
+if(window.ResizeObserver){new ResizeObserver(fitScene).observe($('stage'));}
+window.addEventListener('resize',fitScene);
+const preloads=directions.map(d=>{const i=new Image();i.onload=()=>{if(i.naturalWidth)d.ratio=i.naturalWidth/i.naturalHeight};i.src=d.image;return i});
+const atlas=new Image();atlas.src='closeups.webp';
+const itemAtlas=new Image();itemAtlas.src='items.webp';
+renderScene();updateOrientation();
 if(orientation.addEventListener)orientation.addEventListener('change',updateOrientation);else orientation.addListener(updateOrientation);
 setInterval(()=>{let now=Date.now(),d=(now-clockLast)/1000;clockLast=now;if(!document.hidden&&!orientation.matches&&!state.completed){state.elapsed+=Math.min(d,2);$('timer').textContent=timeFormat(state.elapsed);if(Math.floor(state.elapsed)%5===0)save()}},1000);
 document.addEventListener('visibilitychange',()=>{clockLast=Date.now();save()});

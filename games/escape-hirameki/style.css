@@ -29,3 +29,56 @@
 }
 
 a.wordmark{display:block;text-decoration:none}
+
+/* 4-direction exploration. A single measured image plane owns all hotspots.
+   It is always fitted without stretching, including on ultra-wide phones. */
+[hidden]{display:none!important}
+.game-stage{display:flex;align-items:center;justify-content:center;overflow:hidden;min-height:0;width:100%;padding:0;position:relative;isolation:isolate}
+.room-ambience{position:absolute;inset:-6%;filter:blur(28px);background-image:linear-gradient(#13282074,#132820a0),url(north.webp);background-position:center;background-size:cover;transform:scale(1.05);z-index:-1}
+.room{position:relative;flex:none;max-width:100%;max-height:100%;width:100%;height:100%;aspect-ratio:auto;align-self:center;overflow:hidden;background:#253d33;box-shadow:0 0 40px #0c1e1a80;container-type:normal}
+.room img{object-fit:contain;width:100%;height:100%;position:absolute;inset:0;display:block;z-index:1}
+.room img:not(.loaded){visibility:hidden}
+.room-shade{z-index:2;box-shadow:inset 0 0 22px #21190c20}
+.closeup-image{position:absolute;inset:0;background-image:url(closeups.webp);background-size:300% 300%;background-position:var(--pos-x,0%) var(--pos-y,0%);z-index:1;background-repeat:no-repeat}
+.room.is-closeup{box-shadow:0 5px 40px #0c1e1a80}
+.hotspot{touch-action:manipulation;min-height:0}
+.hotspot-name{font-size:12px}
+.room-label{top:9px;left:12px;font-size:12px;z-index:4;pointer-events:none}
+.direction-compass{position:absolute;right:13px;top:9px;display:flex;align-items:center;gap:6px;padding:6px 10px;background:#193a30df;border:1px solid #80978366;border-radius:9px;color:#f8e5b5;z-index:4;pointer-events:none;font-size:13px;font-weight:800}
+.compass-needle{display:inline-block;color:#f2c66e;font-size:16px;transition:transform .22s;line-height:1;transform:rotate(0deg)}
+.turn{position:absolute;top:50%;transform:translateY(-50%);z-index:5;min-width:48px;min-height:68px;padding:4px 8px 8px;background:#173b31dc;color:#f7e4b9;border:1px solid #bda87999;border-radius:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 3px 15px #0d1d1a66;gap:0;touch-action:manipulation}
+.turn:hover{background:#3b6453}.turn:active{transform:translateY(-50%) scale(.95)}
+.turn-left,.back-turn{left:12px}.turn-right{right:12px}
+.turn-chevron{font-size:53px;line-height:.85;font-weight:400}
+.turn-text{font-size:12px;font-weight:800;white-space:nowrap}
+.bottom-hint{z-index:4;bottom:10px;background:#163a32e6}
+.is-closeup .hotspot{border-radius:40%}
+.item-image,.item-large{display:block;background-image:url(items.webp);background-size:200% 200%;background-position:var(--pos-x,0%) var(--pos-y,0%);background-repeat:no-repeat}
+.slot .item-image{width:34px;height:24px;border-radius:5px;box-shadow:0 1px 5px #172d2666;flex-shrink:0}
+.slot.used .item-image{filter:saturate(.65)}
+.item-large{width:min(230px,100%);aspect-ratio:3/2;border-radius:12px;box-shadow:0 5px 16px #6e4b2530;border:1px solid #bda782}
+.object-card.item-card{background:linear-gradient(135deg,#f9eacf,#e5d1aa);padding:8px;min-height:0}
+.object-card .detail-art,.puzzle-art{display:block;width:min(245px,100%);aspect-ratio:3/2;background-image:url(closeups.webp);background-size:300% 300%;background-position:var(--pos-x,0%) var(--pos-y,0%);background-repeat:no-repeat;border-radius:8px;box-shadow:0 3px 10px #6c472d2c}
+.puzzle-art{width:100%;max-width:220px;margin:0 auto 12px}
+.puzzle-art.compact{height:100px;width:150px;aspect-ratio:3/2;float:right;margin:0 0 9px 12px;clear:right}
+.poster{background:linear-gradient(135deg,#e7d5ab,#f9edcd 56%,#e9d5ad);border:8px ridge #ad8150;box-shadow:0 6px 10px #60462d50,inset 0 0 18px #90784933}
+.poster-card{padding:9px;background:#fdf5dd88;border-radius:8px;border:1px solid #d7c394}
+.poster-symbol{text-shadow:0 3px 1px #fff9e7,0 4px 3px #87502f44}
+.dots i{background:radial-gradient(circle at 32% 23%,#a5b3a2 0,#546c56 35%,#264238 85%);box-shadow:0 1px 2px #473a2544;width:10px;height:10px}
+.memo{background:linear-gradient(145deg,#fff4d7,#eddbac);border:1px solid #c9ae76;box-shadow:0 4px 9px #785c3433;position:relative}
+.code-entry{background:linear-gradient(145deg,#caa472,#8f633c);border:4px ridge #bfa06b;border-radius:15px;padding:12px;box-shadow:0 5px 10px #51412f50;clear:both;max-width:270px;margin:10px auto}
+.digit span{background:linear-gradient(#152b25,#274d3e);box-shadow:inset 0 0 8px #121f15,#d7bb8a 0 1px 1px;border:2px solid #d7b678}
+.digit button{background:linear-gradient(#f4e5be,#c8ab73);color:#3b3928;box-shadow:0 2px 0 #8a683a;font-weight:900}
+.glass{background:linear-gradient(130deg,#e1f1db70,#a7d0cbad 46%,#f4e2aa99);border:9px ridge #bc9363;box-shadow:0 4px 8px #71523555,inset 0 0 15px #9abbb9}
+.clock{border:9px ridge #9a6a40;background:radial-gradient(ellipse at 30% 20%,#fff9e4,#efdbac 94%);box-shadow:0 5px 9px #70513766,inset 0 0 0 2px #c0a36b}
+.clock-pin{background:radial-gradient(circle at 33% 25%,#ffe0a3,#c18a48)}
+.books{background:linear-gradient(90deg,#896143,#bb9569 50%,#97714b);border:6px ridge #a5794f;border-bottom:12px ridge #795134;box-shadow:inset 0 4px 10px #513f2c55}
+.book{border:1px solid #51443577;background:linear-gradient(90deg,#0003 0 5%,#fff2 8%,transparent 15% 88%,#0002 93%),var(--book);box-shadow:inset -4px 0 #0002,0 2px 6px #49361c66}
+.book strong{background:#eee1b667;color:#fff8df;padding:3px 9px;border-radius:4px;border:1px solid #f1dba277;font-size:23px}
+.item-asset-inline{display:inline-block;width:30px;height:22px;vertical-align:middle;border-radius:4px;background-image:url(items.webp);background-size:200% 200%;background-position:var(--pos-x,0%) var(--pos-y,0%);margin-right:5px}
+@media (orientation:landscape){.app{height:100dvh;min-height:0}.hud{flex-wrap:nowrap}.game-stage{align-items:center;justify-content:center}.room{width:100%;height:100%;aspect-ratio:auto;max-height:100%;max-width:100%}}
+@media (orientation:landscape) and (max-height:650px){.hud{gap:7px;min-height:46px;padding:3px 7px}.slot{width:41px;height:40px}.slot .item-image{width:31px;height:21px}.room{max-height:100%;max-width:100%;height:100%;width:100%;aspect-ratio:auto}.turn{min-width:46px;min-height:62px;border-radius:10px}.turn-left,.back-turn{left:7px}.turn-right{right:7px}.turn-chevron{font-size:47px}.turn-text{font-size:10px}.room-label{left:7px;top:7px;font-size:11px}.direction-compass{right:7px;top:7px;padding:4px 7px;font-size:11px}.direction-compass .compass-needle{font-size:13px}.bottom-hint{bottom:6px}.puzzle-art.compact{width:110px;height:auto;aspect-ratio:3/2}.modal{max-width:680px}.item-large{width:min(170px,100%)}.object-card.item-card{padding:4px}.poster-card{padding:5px}.dots i{width:8px;height:8px}.code-entry{padding:5px;margin:5px auto;gap:6px}.digit{width:51px;gap:3px}.digit button{height:29px}.digit span{font-size:26px;padding:3px 0}.book strong{font-size:20px;padding:2px 7px}}
+@media (orientation:landscape) and (max-width:640px){.slot{width:31px}.slot .item-image{width:26px;height:18px}.slot-name{font-size:7px}.tool{min-width:31px}.hud{gap:4px}.progress{min-width:60px}}
+.closeup-image,.object-card .detail-art,.puzzle-art{background-size:var(--sprite-w,300%) var(--sprite-h,300%);aspect-ratio:var(--art-ratio,1.5)}
+.puzzle-art.compact{height:auto;aspect-ratio:var(--art-ratio,1.5)}
+.room.is-closeup .closeup-image{width:100%;height:100%;aspect-ratio:auto}

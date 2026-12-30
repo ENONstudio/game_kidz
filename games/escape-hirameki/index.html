@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#203f39"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>ひらめきの脱出ゲーム | PhilotÖts</title><meta name="description" content="部屋を探索し、ひらめきで7つの謎を解いて脱出しよう。">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <section class="rotate-screen" id="rotateScreen" aria-labelledby="rotateTitle">
@@ -28,16 +28,18 @@
 </div>
 </header>
 <section class="game-stage" id="stage" aria-label="探索する部屋">
-  <div class="room-ambience"></div>
+  <div class="room-ambience" id="ambience" aria-hidden="true"></div>
   <div class="room" id="room">
-    <div class="fallback-scene" aria-hidden="true">
-      <div class="wall"></div><div class="floor"></div><div class="room-art clock-art">◷</div><div class="room-art door-art"><i></i></div><div class="room-art desk-art"><div class="lamp-art">◐</div><div class="box-art">•••</div></div><div class="room-art frame-art">✦ ☽ ☀</div><div class="room-art window-art"><i></i><b></b></div><div class="room-art shelf-art"><div class="plant-art">🌿</div><div class="books-art"><i></i><i></i><i></i><i></i></div></div><div class="rug"></div>
-    </div>
-    <img id="roomImage" src="room.webp" alt="机、時計、扉、絵、窓、本棚、植木鉢のある発明家の部屋">
+    <img id="roomImage" src="north.webp" alt="発明家の部屋、北側">
+    <div class="closeup-image" id="closeupImage" hidden aria-hidden="true"></div>
     <div id="hotspots"></div>
     <div class="room-shade"></div>
   </div>
-  <div class="room-label"><div class="room-label-dot"></div>忘れられた発明家の部屋</div>
+  <div class="room-label" id="viewLabel"><span class="room-label-dot"></span><span id="directionLabel">北　出口の壁</span></div>
+  <div class="direction-compass" aria-label="現在の向き" id="compass"><span class="compass-needle" id="needle">▲</span><span id="compassText">北</span></div>
+  <button class="turn turn-left" id="turnLeft" aria-label="左を向く"><span class="turn-chevron">‹</span><span class="turn-text">左へ</span></button>
+  <button class="turn turn-right" id="turnRight" aria-label="右を向く"><span class="turn-chevron">›</span><span class="turn-text">右へ</span></button>
+  <button class="turn back-turn" id="backRoom" aria-label="部屋の全景に戻る" hidden><span class="turn-chevron">‹</span><span class="turn-text">戻る</span></button>
   <div class="status-toast" id="toast" role="status" aria-live="polite"></div>
   <div class="bottom-hint" id="bottomHint">気になるところをタップして調べよう</div>
 </section>
@@ -50,6 +52,6 @@
     <div id="modalMessage" class="modal-message" role="status" aria-live="polite"></div>
   </section>
 </div>
-<script src="game.js?v=2"></script>
+<script src="game.js?v=3"></script>
 </body>
 </html>
