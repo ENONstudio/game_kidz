@@ -1,4 +1,55 @@
 <!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>SWIPE HOOPS | PhilotÖts</title><style>*{box-sizing:border-box}body{margin:0;background:#f7f3e8;color:#263b3b;font-family:system-ui,sans-serif;text-align:center}main{max-width:900px;margin:auto;padding:14px}h1{margin:5px;font-size:clamp(24px,5vw,42px);letter-spacing:.08em}small{letter-spacing:.2em}canvas{width:100%;display:block;background:#fffdf5;border:2px solid #263b3b;border-radius:16px;touch-action:none}button{padding:12px 24px;border:0;border-radius:12px;background:#263b3b;color:white;font-weight:bold;font-size:16px}#stats{display:flex;justify-content:space-around;padding:12px;font-weight:bold}p{font-size:14px}</style><main><small>PhilotÖts · LITTLE ROBOTS. BIG DISCOVERIES.</small><h1>SWIPE HOOPS</h1><div id="stats"></div><canvas id="c" width="800" height="520" aria-label="バスケットボールコート"></canvas><p id="msg">ボールから右上へスワイプ！</p><button id="reset">最初から遊ぶ</button></main><script>
-const c=document.querySelector('#c'),g=c.getContext('2d'),stats=document.querySelector('#stats'),msg=document.querySelector('#msg');let level,score,miss,streak,ball,drag,over,t=0,last=0,flight=0,wait=0,hit=false;const start={x:105,y:430},R=15;function resetBall(){ball={...start,vx:0,vy:0,active:false};drag=null;flight=0;wait=0;hit=false}function reset(){level=1;score=miss=streak=0;over=false;t=0;resetBall();msg.textContent='ボールから右上へスワイプ！';update()}function update(){stats.textContent=`LEVEL ${level}　 |　 SCORE ${score}　 |　 残り ${5-miss} 回`}function hoop(){let x=650,y=240,w=Math.max(48,90-(level-5)*5);if(level===2)y=180+((score%3)*65);if(level===3)y+=90*Math.sin(t*1.6);if(level===4)x+=70*Math.sin(t*1.7);if(level>=5){x+=65*Math.sin(t*(1.4+level*.12));y+=85*Math.sin(t*(1.7+level*.15))}return{x,y,w}}function pos(e){let r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*800/r.width,y:(e.clientY-r.top)*520/r.height}}function velocity(p){let dx=p.x-start.x,dy=p.y-start.y;let k=Math.min(5.4,1550/Math.max(1,Math.hypot(dx,dy)));return{vx:dx*k,vy:dy*k}}c.onpointerdown=e=>{if(over||ball.active||wait)return;let p=pos(e);if(Math.hypot(p.x-start.x,p.y-start.y)>55)return;c.setPointerCapture(e.pointerId);drag=p};c.onpointermove=e=>{if(drag)drag=pos(e)};c.onpointercancel=()=>drag=null;c.onpointerup=e=>{if(!drag)return;let p=pos(e);drag=null;if(Math.hypot(p.x-start.x,p.y-start.y)<12)return;Object.assign(ball,velocity(p),{active:true});msg.textContent='シュート！'};function finish(ok){ball.active=false;wait=.75;if(ok){score++;streak++;msg.textContent='ナイスシュート！';if(streak===3){level++;streak=0;msg.textContent='レベルアップ！'}}else{miss++;msg.textContent='もう一度チャレンジ！';if(miss>=5){over=true;msg.textContent=`ゲーム終了！ スコア ${score} / レベル ${level}`}}update()}
-function draw(h){g.clearRect(0,0,800,520);g.fillStyle='#f0dfbd';g.fillRect(0,465,800,55);g.strokeStyle='#b5a68a';g.lineWidth=2;g.beginPath();g.moveTo(0,465);g.lineTo(800,465);g.stroke();g.strokeStyle='#263b3b';g.lineWidth=5;g.beginPath();g.moveTo(h.x+h.w/2+8,h.y-75);g.lineTo(h.x+h.w/2+8,h.y+8);g.stroke();g.strokeStyle='#d0bca2';g.lineWidth=2;for(let i=0;i<=6;i++){let a=h.x-h.w/2+i*h.w/6;g.beginPath();g.moveTo(a,h.y);g.lineTo(h.x+(a-h.x)*.55,h.y+53);g.stroke()}g.strokeRect(h.x-h.w*.27,h.y+45,h.w*.54,8);g.strokeStyle='#bc5038';g.lineWidth=6;g.beginPath();g.moveTo(h.x-h.w/2,h.y);g.lineTo(h.x+h.w/2,h.y);g.stroke();if(drag){let v=velocity(drag);g.fillStyle='#8b9c90';for(let i=1;i<=16;i++){let s=i*.075,x=start.x+v.vx*s,y=start.y+v.vy*s+390*s*s;if(y>465||x>800)break;g.beginPath();g.arc(x,y,3,0,7);g.fill()}}g.save();g.translate(ball.x,ball.y);g.rotate(ball.x*.025);g.fillStyle='#df8a42';g.strokeStyle='#263b3b';g.lineWidth=2;g.beginPath();g.arc(0,0,R,0,7);g.fill();g.stroke();g.beginPath();g.moveTo(-R,0);g.lineTo(R,0);g.moveTo(0,-R);g.lineTo(0,R);g.moveTo(-10,-11);g.quadraticCurveTo(8,0,-10,11);g.stroke();g.restore();if(over){g.fillStyle='#fffdf5dd';g.fillRect(180,160,440,160);g.fillStyle='#263b3b';g.textAlign='center';g.font='bold 35px sans-serif';g.fillText('GAME OVER',400,220);g.font='24px sans-serif';g.fillText('SCORE '+score,400,270)}}function loop(now){let dt=Math.min(.025,(now-last)/1000||0);last=now;if(!over)t+=dt;let h=hoop();if(ball.active){flight+=dt;let py=ball.y;ball.vy+=780*dt;ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;if(!hit&&ball.vy>0&&py<h.y&&ball.y>=h.y&&Math.abs(ball.x-h.x)<h.w/2-R){hit=true;finish(true)}else if(ball.y>490||ball.x>840||ball.x<-40||flight>5)finish(false)}else if(wait>0&&!over){wait-=dt;if(wait<=0)resetBall()}draw(h);requestAnimationFrame(loop)}document.querySelector('#reset').onclick=reset;reset();requestAnimationFrame(loop);
+const c=document.querySelector('#c'),g=c.getContext('2d'),stats=document.querySelector('#stats'),msg=document.querySelector('#msg');let level,score,miss,streak,ball,drag,over,t=0,last=0,flight=0,wait=0,hit=false;const start={x:105,y:430},R=15;function resetBall(){ball={...start,vx:0,vy:0,active:false};drag=null;flight=0;wait=0;hit=false}function reset(){level=1;score=miss=streak=0;over=false;t=0;resetBall();msg.textContent='ボールから右上へスワイプ！';update()}function update(){stats.textContent=`LEVEL ${level}　 |　 SCORE ${score}　 |　 残り ${5-miss} 回`}function hoop(time=t){
+ const a=Math.min(100,28+(level-1)*12);
+ const speed=Math.min(3.8,.85+(level-1)*.24);
+ const phase=time*speed;
+ return{x:650,y:240+a*Math.sin(phase),w:Math.max(48,110-(level-1)*5),vx:0,vy:a*speed*Math.cos(phase)};
+}
+// A moving capsule (backboard or rim end) reflects the ball's relative velocity.
+function bounceSegment(h,x1,y1,x2,y2,radius,restitution){
+ const dx=x2-x1,dy=y2-y1,len2=dx*dx+dy*dy;
+ const u=len2?Math.max(0,Math.min(1,((ball.x-x1)*dx+(ball.y-y1)*dy)/len2)):0;
+ const cx=x1+dx*u,cy=y1+dy*u;
+ const ox=ball.x-cx,oy=ball.y-cy,d=Math.hypot(ox,oy),limit=R+radius;
+ if(d>=limit)return;
+ const rvx=ball.vx-h.vx,rvy=ball.vy-h.vy;
+ const speed=Math.hypot(rvx,rvy);
+ const nx=d>1e-6?ox/d:(speed?-rvx/speed:-1);
+ const ny=d>1e-6?oy/d:(speed?-rvy/speed:0);
+ ball.x=cx+nx*(limit+.05);ball.y=cy+ny*(limit+.05);
+ const vn=rvx*nx+rvy*ny;
+ if(vn<0){ball.vx-=(1+restitution)*vn*nx;ball.vy-=(1+restitution)*vn*ny;}
+}
+function stepShot(dt,oldHoop,h){
+ const px=ball.x,py=ball.y;
+ ball.x+=ball.vx*dt;ball.y+=ball.vy*dt+390*dt*dt;ball.vy+=780*dt;
+ const board=h.x+h.w/2+8;
+ bounceSegment(h,board,h.y-75,board,h.y+8,4,.72);
+ bounceSegment(h,h.x-h.w/2,h.y,h.x-h.w/2,h.y,3,.65);
+ bounceSegment(h,h.x+h.w/2,h.y,h.x+h.w/2,h.y,3,.65);
+ const before=py-oldHoop.y,after=ball.y-h.y;
+ if(!hit&&ball.vy>0&&before<0&&after>=0){
+  const f=-before/(after-before);
+  const crossX=px+(ball.x-px)*f;
+  if(Math.abs(crossX-h.x)<h.w/2-R){hit=true;finish(true);return;}
+ }
+ if(ball.y>490||ball.x>840||ball.x<-40||flight>5)finish(false);
+}
+function pos(e){let r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*800/r.width,y:(e.clientY-r.top)*520/r.height}}function velocity(p){let dx=p.x-start.x,dy=p.y-start.y;let k=Math.min(5.4,1550/Math.max(1,Math.hypot(dx,dy)));return{vx:dx*k,vy:dy*k}}c.onpointerdown=e=>{if(over||ball.active||wait)return;let p=pos(e);if(Math.hypot(p.x-start.x,p.y-start.y)>55)return;c.setPointerCapture(e.pointerId);drag=p};c.onpointermove=e=>{if(drag)drag=pos(e)};c.onpointercancel=()=>drag=null;c.onpointerup=e=>{if(!drag)return;let p=pos(e);drag=null;if(Math.hypot(p.x-start.x,p.y-start.y)<12)return;Object.assign(ball,velocity(p),{active:true});msg.textContent='シュート！'};function finish(ok){ball.active=false;wait=.75;if(ok){score++;streak++;msg.textContent='ナイスシュート！';if(streak===3){level++;streak=0;msg.textContent='レベルアップ！'}}else{miss++;msg.textContent='もう一度チャレンジ！';if(miss>=5){over=true;msg.textContent=`ゲーム終了！ スコア ${score} / レベル ${level}`}}update()}
+function draw(h){g.clearRect(0,0,800,520);g.fillStyle='#f0dfbd';g.fillRect(0,465,800,55);g.strokeStyle='#b5a68a';g.lineWidth=2;g.beginPath();g.moveTo(0,465);g.lineTo(800,465);g.stroke();g.strokeStyle='#263b3b';g.lineWidth=8;g.lineCap='round';g.beginPath();g.moveTo(h.x+h.w/2+8,h.y-75);g.lineTo(h.x+h.w/2+8,h.y+8);g.stroke();g.lineCap='butt';g.strokeStyle='#d0bca2';g.lineWidth=2;for(let i=0;i<=6;i++){let a=h.x-h.w/2+i*h.w/6;g.beginPath();g.moveTo(a,h.y);g.lineTo(h.x+(a-h.x)*.55,h.y+53);g.stroke()}g.strokeRect(h.x-h.w*.27,h.y+45,h.w*.54,8);g.strokeStyle='#bc5038';g.lineWidth=6;g.beginPath();g.moveTo(h.x-h.w/2,h.y);g.lineTo(h.x+h.w/2,h.y);g.stroke();g.fillStyle='#bc5038';for(const x of [h.x-h.w/2,h.x+h.w/2]){g.beginPath();g.arc(x,h.y,3,0,Math.PI*2);g.fill()}if(drag){let v=velocity(drag);g.fillStyle='#8b9c90';for(let i=1;i<=16;i++){let s=i*.075,x=start.x+v.vx*s,y=start.y+v.vy*s+390*s*s;if(y>465||x>800)break;g.beginPath();g.arc(x,y,3,0,7);g.fill()}}g.save();g.translate(ball.x,ball.y);g.rotate(ball.x*.025);g.fillStyle='#df8a42';g.strokeStyle='#263b3b';g.lineWidth=2;g.beginPath();g.arc(0,0,R,0,7);g.fill();g.stroke();g.beginPath();g.moveTo(-R,0);g.lineTo(R,0);g.moveTo(0,-R);g.lineTo(0,R);g.moveTo(-10,-11);g.quadraticCurveTo(8,0,-10,11);g.stroke();g.restore();if(over){g.fillStyle='#fffdf5dd';g.fillRect(180,160,440,160);g.fillStyle='#263b3b';g.textAlign='center';g.font='bold 35px sans-serif';g.fillText('GAME OVER',400,220);g.font='24px sans-serif';g.fillText('SCORE '+score,400,270)}}function loop(now){
+ const dt=Math.min(.025,(now-last)/1000||0);last=now;
+ if(!over){
+  if(ball.active){
+   const steps=Math.max(1,Math.ceil(dt*240)),sub=dt/steps;
+   for(let i=0;i<steps&&ball.active&&!over;i++){
+    const oldHoop=hoop();t+=sub;flight+=sub;
+    stepShot(sub,oldHoop,hoop());
+   }
+  }else{
+   t+=dt;
+   if(wait>0){wait-=dt;if(wait<=0)resetBall();}
+  }
+ }
+ draw(hoop());requestAnimationFrame(loop);
+}document.querySelector('#reset').onclick=reset;reset();requestAnimationFrame(loop);
 </script></html>
